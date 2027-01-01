@@ -1,0 +1,284 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tests — S.S. Shikshalaya</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#07090F] text-slate-100 min-h-screen flex flex-col select-none">
+  <div id="nav"></div>
+  <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full space-y-6">
+    <!-- LOBBY -->
+    <div id="lobby" class="space-y-6">
+      <div>
+        <h1 class="text-3xl font-bold text-white">CBT &amp; Theory Test Portal</h1>
+        <p class="text-xs text-slate-400 mt-1">Supports MCQ, Numerical, Theory photo/PDF uploads, anti-cheat tab tracking, and answer-sheet-only submission until results are released.</p>
+      </div>
+      <div class="rounded-xl bg-[#0F1420] border border-slate-800 p-4 flex flex-wrap gap-3 items-center">
+        <input id="student-id-input" type="text" placeholder="Enter Student ID (e.g., SSS1001)" class="px-4 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" />
+        <button onclick="loadTests()" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold text-sm">Refresh Tests</button>
+      </div>
+      <div id="test-list" class="grid md:grid-cols-3 gap-5"></div>
+    </div>
+
+    <!-- EXAM -->
+    <div id="exam" class="hidden rounded-2xl bg-[#0F1420] border border-slate-700 overflow-hidden">
+      <div class="bg-slate-950 px-6 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 id="exam-title" class="font-bold text-white text-lg"></h2>
+          <div class="text-xs font-mono text-rose-400 mt-0.5">Flags: Tab switches <span id="flag-tab">0</span> • Blur <span id="flag-blur">0</span> • Fullscreen exits <span id="flag-fs">0</span></div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div id="timer" class="px-3 py-1.5 rounded bg-slate-900 border border-slate-700 font-mono text-amber-400 font-bold">00:00</div>
+          <button onclick="submitExam(false)" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-bold">Submit</button>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-4">
+        <div class="lg:col-span-3 p-6 space-y-6">
+          <div class="flex justify-between text-xs font-mono text-slate-400">
+            <span id="q-counter"></span>
+            <span id="q-type"></span>
+          </div>
+          <p id="q-prompt" class="text-lg text-white font-medium"></p>
+          <div id="q-input"></div>
+          <div class="flex flex-wrap justify-between gap-2 pt-4 border-t border-slate-800">
+            <div class="flex gap-2">
+              <button onclick="toggleReview()" class="px-3 py-2 rounded bg-purple-600/20 border border-purple-500/40 text-purple-300 text-xs font-semibold">Mark Review</button>
+              <button onclick="clearAnswer()" class="px-3 py-2 rounded bg-slate-800 text-slate-300 text-xs font-semibold">Clear</button>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="moveQ(-1)" class="px-4 py-2 rounded bg-slate-800 text-xs font-bold">Prev</button>
+              <button onclick="moveQ(1)" class="px-4 py-2 rounded bg-amber-500 text-slate-950 text-xs font-bold">Next</button>
+            </div>
+          </div>
+        </div>
+        <div class="bg-slate-950/60 border-t lg:border-t-0 lg:border-l border-slate-800 p-4">
+          <div class="text-xs font-bold uppercase text-slate-400 mb-3">Palette</div>
+          <div id="palette" class="grid grid-cols-5 gap-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANSWER SHEET ONLY (DELAYED RESULTS) -->
+    <div id="sheet-view" class="hidden rounded-2xl bg-[#0F1420] border border-slate-700 p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase text-amber-400">Self-Analysis Answer Sheet (Scores Hidden Until Release)</span>
+          <h2 id="sheet-title" class="text-2xl font-bold text-white mt-1"></h2>
+          <div id="sheet-subid" class="text-xs font-mono text-slate-400 mt-1"></div>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-slate-800 text-white text-xs font-bold">Print / Save PDF</button>
+          <button onclick="backToLobby()" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold">Back to Tests</button>
+        </div>
+      </div>
+      <div id="sheet-rows" class="space-y-3"></div>
+    </div>
+  </main>
+  <div id="footer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const cfg = window.SS_CONFIG;
+    document.getElementById("nav").innerHTML = SS_UI.nav("tests.html");
+    document.getElementById("footer").innerHTML = SS_UI.footer();
+
+    let tests = [], currentTest = null, questions = [], qIdx = 0;
+    let answers = {}, review = {}, uploads = {}, timerId = null, secLeft = 0;
+    let flags = { tabSwitches: 0, blurCount: 0, fullscreenExits: 0, examStarted: false };
+
+    document.addEventListener("contextmenu", e => { if (flags.examStarted) e.preventDefault(); });
+    document.addEventListener("visibilitychange", () => {
+      if (flags.examStarted && document.hidden) { flags.tabSwitches++; updateFlagUi(); saveDraft(); }
+    });
+    window.addEventListener("blur", () => {
+      if (flags.examStarted) { flags.blurCount++; updateFlagUi(); saveDraft(); }
+    });
+    document.addEventListener("fullscreenchange", () => {
+      if (flags.examStarted && !document.fullscreenElement) { flags.fullscreenExits++; updateFlagUi(); saveDraft(); }
+    });
+
+    function updateFlagUi() {
+      document.getElementById("flag-tab").textContent = flags.tabSwitches;
+      document.getElementById("flag-blur").textContent = flags.blurCount;
+      document.getElementById("flag-fs").textContent = flags.fullscreenExits;
+    }
+
+    function draftKey() { return `ss_draft_${currentTest.test_id}_${getStudentId()}`; }
+    function getStudentId() { return (document.getElementById("student-id-input").value || "").trim(); }
+
+    function saveDraft() {
+      if (!currentTest) return;
+      localStorage.setItem(draftKey(), JSON.stringify({ answers, review, secLeft, flags }));
+    }
+
+    async function loadTests() {
+      const box = document.getElementById("test-list");
+      try {
+        const res = await fetch(`${cfg.apiUrl}?action=listTests`).then(r => r.json());
+        tests = (res && res.tests) || [];
+        box.innerHTML = tests.length
+          ? tests.map(t => `
+              <div class="rounded-xl bg-[#0F1420] border border-slate-800 p-5 flex flex-col justify-between">
+                <div>
+                  <div class="text-xs font-mono text-cyan-400">${SS_UI.esc(t.class)} • ${SS_UI.esc(t.mode || "HYBRID")}</div>
+                  <h2 class="text-lg font-bold text-white mt-1">${SS_UI.esc(t.title)}</h2>
+                  <div class="text-xs text-slate-400 mt-2">Duration: ${Number(t.duration_min || 60)} min • Status: ${SS_UI.esc(t.status || "LIVE")}</div>
+                  <div class="text-[11px] text-slate-500 mt-1">Window: ${SS_UI.esc(t.start_at || "Open")} to ${SS_UI.esc(t.end_at || "Open")}</div>
+                </div>
+                <button onclick="startExam('${SS_UI.esc(t.test_id)}')" class="mt-5 w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm">Start Exam</button>
+              </div>
+            `).join("")
+          : '<div class="rounded-xl bg-[#0F1420] border border-slate-800 p-5 text-sm text-slate-400">No tests found in your Google Sheet Tests tab yet.</div>';
+      } catch {
+        box.innerHTML = '<div class="rounded-xl bg-[#0F1420] border border-slate-800 p-5 text-sm text-slate-400">Could not load tests. Check Apps Script deployment access.</div>';
+      }
+    }
+
+    async function startExam(testId) {
+      const sid = getStudentId();
+      if (!sid) { alert("Please enter your Student ID first."); return; }
+      const res = await fetch(`${cfg.apiUrl}?action=getTest&test_id=${encodeURIComponent(testId)}`).then(r => r.json());
+      if (!res || !res.ok) { alert((res && res.error) || "Cannot start test."); return; }
+
+      currentTest = res.test;
+      questions = res.questions || [];
+      qIdx = 0;
+      answers = {}; review = {}; uploads = {};
+      flags = { tabSwitches: 0, blurCount: 0, fullscreenExits: 0, examStarted: true };
+      secLeft = Number(currentTest.duration_min || 60) * 60;
+
+      const saved = JSON.parse(localStorage.getItem(draftKey()) || "null");
+      if (saved) {
+        answers = saved.answers || {};
+        review = saved.review || {};
+        if (typeof saved.secLeft === "number" && saved.secLeft > 0) secLeft = saved.secLeft;
+        flags = Object.assign(flags, saved.flags || {}, { examStarted: true });
+      }
+
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+
+      document.getElementById("lobby").classList.add("hidden");
+      document.getElementById("sheet-view").classList.add("hidden");
+      document.getElementById("exam").classList.remove("hidden");
+      document.getElementById("exam-title").textContent = currentTest.title;
+      updateFlagUi();
+      renderQ();
+
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        secLeft--;
+        const m = String(Math.floor(Math.max(0, secLeft) / 60)).padStart(2, "0");
+        const s = String(Math.max(0, secLeft) % 60).padStart(2, "0");
+        document.getElementById("timer").textContent = `${m}:${s}`;
+        if (secLeft % 10 === 0) saveDraft();
+        if (secLeft <= 0) submitExam(true);
+      }, 1000);
+    }
+
+    function renderQ() {
+      const q = questions[qIdx];
+      if (!q) return;
+      document.getElementById("q-counter").textContent = `Q ${qIdx + 1} / ${questions.length}`;
+      document.getElementById("q-type").textContent = `${q.type} • +${q.marks} / -${q.negative_marks}`;
+      document.getElementById("q-prompt").textContent = q.prompt;
+
+      const box = document.getElementById("q-input");
+      const val = answers[q.q_id] || "";
+      if (q.type === "MCQ") {
+        box.innerHTML = (q.options || []).map((opt, i) => `
+          <button onclick="setAns('${q.q_id}','${SS_UI.esc(opt)}')" class="w-full text-left p-3.5 rounded-xl border mb-2 ${val === opt ? "bg-amber-500/15 border-amber-500 text-white" : "bg-slate-950 border-slate-700 text-slate-300"}">
+            <span class="font-mono mr-2">${String.fromCharCode(65 + i)}.</span>${SS_UI.esc(opt)}
+          </button>
+        `).join("");
+      } else if (q.type === "NUM") {
+        box.innerHTML = `<input type="text" value="${SS_UI.esc(val)}" oninput="setAns('${q.q_id}',this.value)" placeholder="Enter numerical/integer answer" class="w-full max-w-sm px-4 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono" />`;
+      } else {
+        const up = uploads[q.q_id];
+        box.innerHTML = `
+          <textarea rows="3" oninput="setAns('${q.q_id}',this.value)" placeholder="Optional short summary or steps..." class="w-full px-4 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm mb-3">${SS_UI.esc(val)}</textarea>
+          <input type="file" accept="image/*,application/pdf" onchange="handleFile('${q.q_id}',this)" class="block text-xs text-slate-300" />
+          <div class="text-xs text-emerald-400 mt-2">${up ? "Attached: " + SS_UI.esc(up.name) : "Upload clear photo or PDF of your handwritten solution."}</div>
+        `;
+      }
+
+      document.getElementById("palette").innerHTML = questions.map((item, i) => {
+        const has = Boolean(answers[item.q_id] || uploads[item.q_id]);
+        const cls = review[item.q_id] ? "bg-purple-600" : has ? "bg-emerald-600" : "bg-slate-700";
+        return `<button onclick="qIdx=${i};renderQ();" class="h-9 rounded font-mono text-xs font-bold text-white ${cls} ${i === qIdx ? "ring-2 ring-amber-400" : ""}">${i + 1}</button>`;
+      }).join("");
+    }
+
+    function setAns(qid, v) { answers[qid] = v; saveDraft(); renderQ(); }
+    function clearAnswer() { const q = questions[qIdx]; delete answers[q.q_id]; delete uploads[q.q_id]; saveDraft(); renderQ(); }
+    function toggleReview() { const q = questions[qIdx]; review[q.q_id] = !review[q.q_id]; saveDraft(); renderQ(); }
+    function moveQ(d) { qIdx = Math.max(0, Math.min(questions.length - 1, qIdx + d)); renderQ(); }
+
+    function handleFile(qid, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (file.size > 4 * 1024 * 1024) { alert("Please keep file under 4 MB."); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = String(reader.result).split(",")[1] || "";
+        uploads[qid] = { q_id: qid, name: file.name, mimeType: file.type, base64 };
+        saveDraft();
+        renderQ();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitExam(auto) {
+      if (!auto && !confirm("Submit your answer sheet now? Scores stay hidden until released.")) return;
+      clearInterval(timerId);
+      flags.examStarted = false;
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+
+      const payload = {
+        action: "submitTest",
+        test_id: currentTest.test_id,
+        student_id: getStudentId(),
+        answers,
+        theory_uploads: Object.values(uploads),
+        cheat_flags: flags
+      };
+
+      let subId = "LOCAL_ONLY";
+      try {
+        const res = await SS_UI.api(payload);
+        if (res && res.ok) subId = res.sub_id;
+        else alert((res && res.error) || "Saved locally; verify connection.");
+      } catch {
+        alert("Network error while syncing; your answer sheet is still shown below.");
+      }
+
+      localStorage.removeItem(draftKey());
+      document.getElementById("exam").classList.add("hidden");
+      document.getElementById("sheet-view").classList.remove("hidden");
+      document.getElementById("sheet-title").textContent = currentTest.title;
+      document.getElementById("sheet-subid").textContent = `Submission ID: ${subId} • Student ID: ${getStudentId()}`;
+
+      document.getElementById("sheet-rows").innerHTML = questions.map((q, i) => `
+        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+          <div class="text-xs font-mono text-slate-400">Q${i + 1} (${q.type})</div>
+          <div class="text-sm text-white font-medium mt-1">${SS_UI.esc(q.prompt)}</div>
+          <div class="text-xs text-emerald-400 mt-2">Recorded Answer: ${SS_UI.esc(answers[q.q_id] || "Not answered")}</div>
+          ${uploads[q.q_id] ? `<div class="text-xs text-cyan-400 mt-1">Uploaded File: ${SS_UI.esc(uploads[q.q_id].name)}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function backToLobby() {
+      document.getElementById("sheet-view").classList.add("hidden");
+      document.getElementById("lobby").classList.remove("hidden");
+    }
+
+    loadTests();
+  </script>
+</body>
+</html>

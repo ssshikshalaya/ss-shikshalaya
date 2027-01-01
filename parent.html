@@ -1,0 +1,63 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Parent Portal — S.S. Shikshalaya</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#07090F] text-slate-100 min-h-screen flex flex-col">
+  <div id="nav"></div>
+  <main class="max-w-4xl mx-auto px-4 py-10 flex-1 w-full space-y-6">
+    <div>
+      <h1 class="text-3xl font-bold text-white">Parent Progress Lookup</h1>
+      <p class="text-xs text-slate-400 mt-1">Requires both Unique Student ID and Date of Birth (YYYY-MM-DD). Only released results are displayed.</p>
+    </div>
+
+    <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 grid sm:grid-cols-3 gap-3">
+      <input id="par-id" placeholder="Student ID (e.g., SSS1001)" class="px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+      <input id="par-dob" type="date" class="px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+      <button onclick="lookup()" class="px-4 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm">Check Report</button>
+    </div>
+
+    <div id="par-result" class="space-y-4"></div>
+  </main>
+  <div id="footer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    document.getElementById("nav").innerHTML = SS_UI.nav("parent.html");
+    document.getElementById("footer").innerHTML = SS_UI.footer();
+
+    async function lookup() {
+      const sid = encodeURIComponent(document.getElementById("par-id").value.trim());
+      const dob = encodeURIComponent(document.getElementById("par-dob").value.trim());
+      const box = document.getElementById("par-result");
+      const res = await fetch(`${window.SS_CONFIG.apiUrl}?action=parentLookup&student_id=${sid}&dob=${dob}`).then(r => r.json());
+      if (!res || !res.ok) {
+        box.innerHTML = `<div class="p-4 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-300 text-sm">${SS_UI.esc((res && res.error) || "Lookup failed.")}</div>`;
+        return;
+      }
+      const rows = (res.submissions || []).map(s => `
+        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap justify-between gap-2 text-sm">
+          <div>
+            <div class="font-bold text-white">${SS_UI.esc(s.test_id)}</div>
+            <div class="text-xs text-slate-400">Submitted: ${SS_UI.esc(s.submitted_at)}</div>
+            <div class="text-xs text-rose-400 mt-1">Anti-cheat flags: ${SS_UI.esc(JSON.stringify(s.cheat_summary || {}))}</div>
+          </div>
+          <div class="text-right font-mono">
+            <div class="${s.released ? "text-emerald-400" : "text-amber-400"} font-bold">${s.released ? "Score: " + SS_UI.esc(s.final_score) : "Pending Release"}</div>
+          </div>
+        </div>
+      `).join("");
+      box.innerHTML = `
+        <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 space-y-4">
+          <div class="text-white font-bold text-lg">${SS_UI.esc(res.student.name)} (${SS_UI.esc(res.student.class)})</div>
+          ${rows || '<div class="text-sm text-slate-400">No submissions recorded yet.</div>'}
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>

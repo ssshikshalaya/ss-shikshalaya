@@ -1,0 +1,36 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Notifications — S.S. Shikshalaya</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#07090F] text-slate-100 min-h-screen flex flex-col">
+  <div id="nav"></div>
+  <main class="max-w-5xl mx-auto px-4 py-10 flex-1 w-full space-y-6">
+    <h1 class="text-3xl font-bold text-white">Notifications &amp; Announcements</h1>
+    <div id="notif-list" class="space-y-4"></div>
+  </main>
+  <div id="footer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    document.getElementById("nav").innerHTML = SS_UI.nav("notifications.html");
+    document.getElementById("footer").innerHTML = SS_UI.footer();
+    (async () => {
+      const box = document.getElementById("notif-list");
+      try {
+        const res = await fetch(`${window.SS_CONFIG.apiUrl}?action=getNotifications`).then(r => r.json());
+        const items = (res && res.items) || [];
+        box.innerHTML = items.length
+          ? items.map(n => `<div class="rounded-xl bg-[#0F1420] border border-slate-800 p-5"><div class="flex justify-between text-xs text-amber-400 font-semibold"><span>${SS_UI.esc(n.target_class || "All")}</span><span>${SS_UI.esc(n.posted_at || "")}</span></div><h2 class="text-lg font-bold text-white mt-1">${SS_UI.esc(n.title)}</h2><p class="text-sm text-slate-300 mt-2">${SS_UI.esc(n.message)}</p></div>`).join("")
+          : '<div class="rounded-xl bg-[#0F1420] border border-slate-800 p-6 text-sm text-slate-400">No notifications published yet.</div>';
+      } catch {
+        box.innerHTML = '<div class="rounded-xl bg-[#0F1420] border border-slate-800 p-6 text-sm text-slate-400">Unable to load notifications right now.</div>';
+      }
+    })();
+  </script>
+</body>
+</html>

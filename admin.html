@@ -1,0 +1,104 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Console — S.S. Shikshalaya</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#07090F] text-slate-100 min-h-screen flex flex-col">
+  <div id="nav"></div>
+  <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full space-y-8">
+    <div>
+      <h1 class="text-3xl font-bold text-white">Admin Console</h1>
+      <p class="text-xs text-slate-400 mt-1">Passcode is verified server-side against Google Apps Script Properties (never stored in HTML/JS).</p>
+    </div>
+
+    <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 flex flex-wrap gap-3 items-center">
+      <input id="admin-pass" type="password" placeholder="Enter Admin Passcode" class="px-4 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+      <button onclick="loadSubs()" class="px-5 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold text-sm">Load Submissions</button>
+    </div>
+
+    <section class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 space-y-4">
+      <h2 class="text-lg font-bold text-white">Post Notice</h2>
+      <div class="grid sm:grid-cols-3 gap-3">
+        <input id="n-title" placeholder="Notice Title" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <input id="n-class" placeholder="Class 9 / Class 10 / All" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <input id="n-msg" placeholder="Message" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+      </div>
+      <button onclick="addNotice()" class="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold text-sm">Publish Notice</button>
+    </section>
+
+    <section id="subs-box" class="space-y-4"></section>
+  </main>
+  <div id="footer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const cfg = window.SS_CONFIG;
+    document.getElementById("nav").innerHTML = SS_UI.nav("admin.html");
+    document.getElementById("footer").innerHTML = SS_UI.footer();
+
+    function pass() { return document.getElementById("admin-pass").value; }
+
+    async function loadSubs() {
+      const box = document.getElementById("subs-box");
+      const res = await SS_UI.api({ action: "adminListSubmissions", passcode: pass() });
+      if (!res || !res.ok) {
+        box.innerHTML = `<div class="p-4 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-300 text-sm">${SS_UI.esc((res && res.error) || "Unauthorized.")}</div>`;
+        return;
+      }
+      const list = res.submissions || [];
+      box.innerHTML = list.map(s => {
+        const waText = encodeURIComponent(`S.S. Shikshalaya Result (${s.test_id}): Final Score ${s.final_score || "Pending"}`);
+        return `
+          <div class="rounded-xl bg-[#0F1420] border border-slate-800 p-5 space-y-3 text-sm">
+            <div class="flex flex-wrap justify-between gap-2">
+              <div class="font-mono text-white font-bold">${SS_UI.esc(s.sub_id)} • Student: ${SS_UI.esc(s.student_id)} • Test: ${SS_UI.esc(s.test_id)}</div>
+              <div class="text-xs font-mono text-amber-400">Auto: ${SS_UI.esc(s.auto_score)} | Released: ${SS_UI.esc(s.released)}</div>
+            </div>
+            <div class="text-xs text-rose-400 font-mono">Flags: ${SS_UI.esc(s.cheat_flags_json)}</div>
+            <div class="text-xs text-cyan-400 break-all">Theory Uploads: ${SS_UI.esc(s.theory_uploads_json)}</div>
+            <div class="flex flex-wrap gap-2 items-center">
+              <input id="th-${SS_UI.esc(s.sub_id)}" value="${SS_UI.esc(s.theory_score || 0)}" placeholder="Theory marks" class="w-28 px-3 py-1.5 rounded bg-slate-950 border border-slate-700 text-xs font-mono" />
+              <button onclick="gradeAndRelease('${SS_UI.esc(s.sub_id)}')" class="px-3 py-1.5 rounded bg-emerald-600 text-white text-xs font-bold">Grade &amp; Release</button>
+              <button onclick="sendEmail('${SS_UI.esc(s.sub_id)}')" class="px-3 py-1.5 rounded bg-amber-500 text-slate-950 text-xs font-bold">Email Result</button>
+              <a href="https://wa.me/${cfg.whatsapp}?text=${waText}" target="_blank" class="px-3 py-1.5 rounded bg-slate-800 text-emerald-300 text-xs font-semibold">WhatsApp Draft</a>
+            </div>
+          </div>
+        `;
+      }).join("") || '<div class="text-sm text-slate-400">No submissions yet.</div>';
+    }
+
+    async function gradeAndRelease(subId) {
+      const theory = Number(document.getElementById("th-" + subId).value || 0);
+      const res = await SS_UI.api({ action: "adminGradeAndRelease", passcode: pass(), sub_id: subId, theory_score: theory, released: true });
+      alert(res && res.ok ? `Released! Final score: ${res.final_score}` : (res && res.error) || "Error");
+      loadSubs();
+    }
+
+    async function sendEmail(subId) {
+      const res = await SS_UI.api({ action: "adminSendResultEmail", passcode: pass(), sub_id: subId });
+      alert(res && res.ok ? `Sent to ${res.sent_to}` : (res && res.error) || "Email failed");
+    }
+
+    async function addNotice() {
+      const res = await SS_UI.api({
+        action: "adminAddNotification",
+        passcode: pass(),
+        notification: {
+          notif_id: "N_" + Date.now(),
+          title: document.getElementById("n-title").value.trim(),
+          message: document.getElementById("n-msg").value.trim(),
+          target_class: document.getElementById("n-class").value.trim() || "All",
+          pin: "FALSE",
+          posted_at: new Date().toISOString().slice(0, 10),
+          expires_at: ""
+        }
+      });
+      alert(res && res.ok ? "Notice published." : (res && res.error) || "Failed");
+    }
+  </script>
+</body>
+</html>

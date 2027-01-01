@@ -1,0 +1,10 @@
+﻿{
+  "name": "S.S. Shikshalaya",
+  "short_name": "SS Shikshalaya",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07090F",
+  "theme_color": "#F59E0B",
+  "icons": []
+}

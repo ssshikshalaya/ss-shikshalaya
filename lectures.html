@@ -1,0 +1,66 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lectures — S.S. Shikshalaya</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#07090F] text-slate-100 min-h-screen flex flex-col">
+  <div id="nav"></div>
+  <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full grid lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2">
+      <div class="aspect-video w-full rounded-2xl overflow-hidden bg-slate-900 border border-slate-800">
+        <iframe id="yt-frame" class="w-full h-full" src="" frameborder="0" allowfullscreen></iframe>
+      </div>
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div id="vid-meta" class="text-xs text-amber-400 font-semibold"></div>
+          <h1 id="vid-title" class="text-xl font-bold text-white mt-1"></h1>
+        </div>
+        <div id="vid-badge"></div>
+      </div>
+      <p id="vid-note" class="text-xs text-slate-400 mt-3"></p>
+    </div>
+    <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-4 h-fit">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Lectures</h2>
+      <div id="vid-list" class="space-y-2"></div>
+    </div>
+  </main>
+  <div id="footer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const cfg = window.SS_CONFIG;
+    document.getElementById("nav").innerHTML = SS_UI.nav("lectures.html");
+    document.getElementById("footer").innerHTML = SS_UI.footer();
+
+    function selectVid(i) {
+      const v = cfg.videos[i];
+      const isPaid = String(v.access || "").toUpperCase() === "PAID";
+      document.getElementById("yt-frame").src = `https://www.youtube.com/embed/${encodeURIComponent(v.id)}?rel=0`;
+      document.getElementById("vid-meta").textContent = v.category;
+      document.getElementById("vid-title").textContent = v.title;
+      document.getElementById("vid-badge").innerHTML = SS_UI.badge(v.access);
+      document.getElementById("vid-note").innerHTML = isPaid
+        ? `Paid recording: if restricted in your batch, email <a class="text-amber-400 underline" href="mailto:${SS_UI.esc(cfg.recommendedEmail)}">${SS_UI.esc(cfg.recommendedEmail)}</a> with your payment screenshot &amp; Gmail ID.`
+        : "Free lecture open for all students.";
+      renderList(i);
+    }
+
+    function renderList(active) {
+      document.getElementById("vid-list").innerHTML = cfg.videos.map((v, i) => `
+        <button onclick="selectVid(${i})" class="w-full text-left p-3 rounded-xl border transition ${i === active ? "bg-amber-500/15 border-amber-500" : "bg-slate-950 border-slate-800 hover:border-slate-600"}">
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span class="text-amber-400 font-semibold">${SS_UI.esc(v.category)}</span>
+            ${SS_UI.badge(v.access)}
+          </div>
+          <div class="text-sm font-semibold text-white mt-1">${SS_UI.esc(v.title)}</div>
+        </button>
+      `).join("");
+    }
+    selectVid(0);
+  </script>
+</body>
+</html>

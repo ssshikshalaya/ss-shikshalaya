@@ -1,0 +1,108 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Portal — S.S. Shikshalaya</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#07090F] text-slate-100 min-h-screen flex flex-col">
+  <div id="nav"></div>
+  <main class="max-w-6xl mx-auto px-4 py-8 flex-1 w-full space-y-8">
+    <h1 class="text-3xl font-bold text-white">Student Profile, Settings &amp; Growth</h1>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <section class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 space-y-4">
+        <h2 class="text-lg font-bold text-amber-400">My Profile</h2>
+        <input id="p-id" placeholder="Student ID (e.g., SSS1001)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <input id="p-name" placeholder="Full Name" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <select id="p-class" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
+          <option value="Class 9">Class 9</option>
+          <option value="Class 10">Class 10</option>
+        </select>
+        <button onclick="saveProfile()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm">Save Profile</button>
+        <div id="p-status" class="text-xs text-emerald-400"></div>
+      </section>
+
+      <section class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 space-y-4">
+        <h2 class="text-lg font-bold text-cyan-400">Settings &amp; App Tools</h2>
+        <button onclick="shareSite()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">Share S.S. Shikshalaya</button>
+        <button onclick="ratePrompt()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">Rate / Send Feedback via Email</button>
+        <button onclick="clearLocalDrafts()" class="w-full py-2.5 rounded-xl bg-rose-950/50 border border-rose-500/40 text-rose-300 text-sm font-semibold">Clear Local Exam Drafts &amp; Cache</button>
+        <div id="set-status" class="text-xs text-slate-400"></div>
+      </section>
+    </div>
+
+    <section class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 space-y-4">
+      <h2 class="text-lg font-bold text-emerald-400">Refer &amp; Earn (Manual Credit Verification)</h2>
+      <p class="text-xs text-slate-400">Referrals are logged to Google Sheets for manual fee/pack credit verification after enrollment.</p>
+      <div class="grid sm:grid-cols-3 gap-3">
+        <input id="ref-by" placeholder="Your Student ID" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <input id="ref-name" placeholder="Friend's Name" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <select id="ref-class" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
+          <option value="Class 9">Class 9</option>
+          <option value="Class 10">Class 10</option>
+        </select>
+      </div>
+      <button onclick="submitReferral()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white font-bold text-sm">Submit Referral</button>
+      <div id="ref-status" class="text-xs text-emerald-400"></div>
+    </section>
+  </main>
+  <div id="footer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const cfg = window.SS_CONFIG;
+    document.getElementById("nav").innerHTML = SS_UI.nav("student.html");
+    document.getElementById("footer").innerHTML = SS_UI.footer();
+
+    const saved = JSON.parse(localStorage.getItem("ss_student_profile") || "{}");
+    if (saved.id) document.getElementById("p-id").value = saved.id;
+    if (saved.name) document.getElementById("p-name").value = saved.name;
+    if (saved.cls) document.getElementById("p-class").value = saved.cls;
+    if (saved.id) document.getElementById("ref-by").value = saved.id;
+
+    function saveProfile() {
+      const prof = {
+        id: document.getElementById("p-id").value.trim(),
+        name: document.getElementById("p-name").value.trim(),
+        cls: document.getElementById("p-class").value
+      };
+      localStorage.setItem("ss_student_profile", JSON.stringify(prof));
+      document.getElementById("p-status").textContent = "Profile saved locally.";
+    }
+
+    async function shareSite() {
+      const url = window.location.origin + "/index.html";
+      if (navigator.share) {
+        await navigator.share({ title: cfg.brand, text: "Check out S.S. Shikshalaya Mathematics Portal", url }).catch(() => {});
+      } else {
+        await navigator.clipboard.writeText(url).catch(() => {});
+        document.getElementById("set-status").textContent = "Link copied to clipboard.";
+      }
+    }
+
+    function ratePrompt() {
+      const subject = encodeURIComponent("S.S. Shikshalaya Feedback / Rating");
+      const body = encodeURIComponent("Rating (1-5): \nWhat I liked: \nSuggestions: ");
+      window.location.href = `mailto:${cfg.recommendedEmail}?subject=${subject}&body=${body}`;
+    }
+
+    function clearLocalDrafts() {
+      Object.keys(localStorage).filter(k => k.startsWith("ss_draft_")).forEach(k => localStorage.removeItem(k));
+      document.getElementById("set-status").textContent = "Local exam drafts cleared.";
+    }
+
+    async function submitReferral() {
+      const res = await SS_UI.api({
+        action: "addReferral",
+        referrer_student_id: document.getElementById("ref-by").value.trim(),
+        referred_name: document.getElementById("ref-name").value.trim(),
+        referred_class: document.getElementById("ref-class").value
+      });
+      document.getElementById("ref-status").textContent = res && res.ok ? "Referral submitted for verification." : (res && res.error) || "Failed.";
+    }
+  </script>
+</body>
+</html>

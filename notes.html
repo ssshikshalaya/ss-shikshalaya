@@ -1,0 +1,68 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Notes — S.S. Shikshalaya</title>
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#07090F] text-slate-100 min-h-screen flex flex-col">
+  <div id="nav"></div>
+  <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full grid lg:grid-cols-3 gap-6">
+    <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-4 h-fit">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">LaTeX PDFs &amp; Booklets</h2>
+      <div id="notes-list" class="space-y-2"></div>
+    </div>
+    <div class="lg:col-span-2 rounded-2xl bg-[#0F1420] border border-slate-800 p-6 flex flex-col min-h-[380px]">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
+        <div>
+          <div id="note-meta" class="text-xs font-mono text-emerald-400"></div>
+          <h1 id="note-title" class="text-xl font-bold text-white mt-1"></h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="note-badge"></span>
+          <a id="note-open" href="#" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Open in Drive</a>
+        </div>
+      </div>
+      <div id="note-viewer" class="mt-6 flex-1 rounded-xl bg-slate-950 border border-slate-800 p-6 text-sm text-slate-300"></div>
+    </div>
+  </main>
+  <div id="footer"></div>
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const cfg = window.SS_CONFIG;
+    document.getElementById("nav").innerHTML = SS_UI.nav("notes.html");
+    document.getElementById("footer").innerHTML = SS_UI.footer();
+
+    function openNote(i) {
+      const n = cfg.notes[i];
+      const isPaid = String(n.access || "").toUpperCase() === "PAID";
+      document.getElementById("note-meta").textContent = `${n.chapter} • LaTeX PDF`;
+      document.getElementById("note-title").textContent = n.title;
+      document.getElementById("note-badge").innerHTML = SS_UI.badge(n.access);
+      document.getElementById("note-open").href = n.url || cfg.driveFolder;
+      document.getElementById("note-viewer").innerHTML = n.previewUrl
+        ? `<iframe src="${SS_UI.esc(n.previewUrl)}" class="w-full h-[500px] rounded-lg border-0"></iframe>`
+        : isPaid
+          ? `Paid material: Google Drive access is granted manually after payment verification. Email <a class="text-amber-400 underline" href="mailto:${SS_UI.esc(cfg.recommendedEmail)}">${SS_UI.esc(cfg.recommendedEmail)}</a> with your Gmail ID.`
+          : `Free material: click <strong>Open in Drive</strong> above to read or download this LaTeX note.`;
+      renderNotes(i);
+    }
+
+    function renderNotes(active) {
+      document.getElementById("notes-list").innerHTML = cfg.notes.map((n, i) => `
+        <button onclick="openNote(${i})" class="w-full text-left p-3.5 rounded-xl border transition ${i === active ? "bg-emerald-500/15 border-emerald-500" : "bg-slate-950 border-slate-800 hover:border-slate-600"}">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-emerald-400">
+            <span>${SS_UI.esc(n.chapter)}</span>
+            ${SS_UI.badge(n.access)}
+          </div>
+          <div class="text-sm font-semibold text-white mt-1">${SS_UI.esc(n.title)}</div>
+        </button>
+      `).join("");
+    }
+    openNote(0);
+  </script>
+</body>
+</html>
