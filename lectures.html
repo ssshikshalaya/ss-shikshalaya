@@ -3,64 +3,142 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Lectures — S.S. Shikshalaya</title>
+  <title>Video Lectures — S.S. Shikshalaya</title>
   <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-[#07090F] text-slate-100 min-h-screen flex flex-col">
   <div id="nav"></div>
-  <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full grid lg:grid-cols-3 gap-6">
-    <div class="lg:col-span-2">
-      <div class="aspect-video w-full rounded-2xl overflow-hidden bg-slate-900 border border-slate-800">
-        <iframe id="yt-frame" class="w-full h-full" src="" frameborder="0" allowfullscreen></iframe>
+  <main class="max-w-7xl mx-auto px-4 py-10 flex-1 w-full space-y-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Batch-Scoped Media</div>
+        <h1 class="text-3xl font-bold text-white mt-1">Video Lectures</h1>
+        <p id="lec-session-note" class="text-xs text-slate-400 mt-1">FREE lectures are open. PAID lectures require login &amp; batch entitlement.</p>
       </div>
-      <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <div id="vid-meta" class="text-xs text-amber-400 font-semibold"></div>
-          <h1 id="vid-title" class="text-xl font-bold text-white mt-1"></h1>
-        </div>
-        <div id="vid-badge"></div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="setClassFilter('ALL')" id="c-ALL" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold">All</button>
+        <button type="button" onclick="setClassFilter('CLASS_9')" id="c-CLASS_9" class="px-3 py-1.5 rounded-lg bg-slate-900 text-slate-300 text-xs font-bold">Class 9</button>
+        <button type="button" onclick="setClassFilter('CLASS_10')" id="c-CLASS_10" class="px-3 py-1.5 rounded-lg bg-slate-900 text-slate-300 text-xs font-bold">Class 10</button>
       </div>
-      <p id="vid-note" class="text-xs text-slate-400 mt-3"></p>
     </div>
-    <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-4 h-fit">
-      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Lectures</h2>
-      <div id="vid-list" class="space-y-2"></div>
+
+    <div id="player-card" class="rounded-2xl bg-[#0F1420] border border-slate-800 p-4 sm:p-6 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="player-title" class="text-lg font-bold text-white">Select a lecture below</div>
+        <a id="player-ext" href="#" target="_blank" rel="noopener" class="text-xs text-amber-400 font-semibold hover:underline">Open on YouTube →</a>
+      </div>
+      <div class="aspect-video w-full rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
+        <iframe id="yt-frame" class="w-full h-full" src="" title="Lecture player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
     </div>
+
+    <div id="lectures-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
   </main>
   <div id="footer"></div>
   <script src="js/config.js"></script>
   <script src="js/ui.js"></script>
   <script>
     const cfg = window.SS_CONFIG;
+    const session = SS_UI.getStudentSession();
     document.getElementById("nav").innerHTML = SS_UI.nav("lectures.html");
     document.getElementById("footer").innerHTML = SS_UI.footer();
 
-    function selectVid(i) {
-      const v = cfg.videos[i];
-      const isPaid = String(v.access || "").toUpperCase() === "PAID";
-      document.getElementById("yt-frame").src = `https://www.youtube.com/embed/${encodeURIComponent(v.id)}?rel=0`;
-      document.getElementById("vid-meta").textContent = v.category;
-      document.getElementById("vid-title").textContent = v.title;
-      document.getElementById("vid-badge").innerHTML = SS_UI.badge(v.access);
-      document.getElementById("vid-note").innerHTML = isPaid
-        ? `Paid recording: if restricted in your batch, email <a class="text-amber-400 underline" href="mailto:${SS_UI.esc(cfg.recommendedEmail)}">${SS_UI.esc(cfg.recommendedEmail)}</a> with your payment screenshot &amp; Gmail ID.`
-        : "Free lecture open for all students.";
-      renderList(i);
+    let classFilter = "ALL";
+    let allVideos = [];
+
+    function extractYtId(urlOrId) {
+      const s = String(urlOrId || "").trim();
+      if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+      const m = s.match(/(?:v=|shorts\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : "";
     }
 
-    function renderList(active) {
-      document.getElementById("vid-list").innerHTML = cfg.videos.map((v, i) => `
-        <button onclick="selectVid(${i})" class="w-full text-left p-3 rounded-xl border transition ${i === active ? "bg-amber-500/15 border-amber-500" : "bg-slate-950 border-slate-800 hover:border-slate-600"}">
-          <div class="flex items-center justify-between gap-2 text-[11px]">
-            <span class="text-amber-400 font-semibold">${SS_UI.esc(v.category)}</span>
-            ${SS_UI.badge(v.access)}
-          </div>
-          <div class="text-sm font-semibold text-white mt-1">${SS_UI.esc(v.title)}</div>
-        </button>
-      `).join("");
+    function isUnlocked(item) {
+      const access = String(item.access || "FREE").toUpperCase();
+      const targetClass = String(item.target_class || item.targetClass || "ALL").toUpperCase();
+      const batchId = String(item.batch_id || "").trim();
+      if (item.locked === true) return false;
+      if (access === "FREE") return true;
+      if (!session || !session.student_id) return false;
+      const entitled = Array.isArray(session.entitled_batches) ? session.entitled_batches : [];
+      if (batchId && entitled.includes(batchId)) return true;
+      if (targetClass !== "ALL" && session.primary_class && targetClass !== session.primary_class) return false;
+      return entitled.length > 0;
     }
-    selectVid(0);
+
+    function playVideo(id, title) {
+      const ytId = extractYtId(id);
+      if (!ytId) return;
+      document.getElementById("player-title").textContent = title;
+      document.getElementById("player-ext").href = `https://www.youtube.com/watch?v=${ytId}`;
+      document.getElementById("yt-frame").src = `https://www.youtube-nocookie.com/embed/${ytId}?rel=0`;
+      window.scrollTo({ top: 120, behavior: "smooth" });
+    }
+
+    function setClassFilter(cls) {
+      classFilter = cls;
+      ["ALL", "CLASS_9", "CLASS_10"].forEach(k => {
+        const b = document.getElementById("c-" + k);
+        b.className = k === cls
+          ? "px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold"
+          : "px-3 py-1.5 rounded-lg bg-slate-900 text-slate-300 text-xs font-bold";
+      });
+      renderVideos();
+    }
+
+    function renderVideos() {
+      const filtered = allVideos.filter(v => {
+        const tc = String(v.target_class || v.targetClass || "ALL").toUpperCase();
+        return classFilter === "ALL" || tc === classFilter || tc === "ALL";
+      });
+      document.getElementById("lectures-grid").innerHTML = filtered.map((v, idx) => {
+        const unlocked = isUnlocked(v);
+        const ytId = extractYtId(v.url || v.id);
+        return `
+          <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                ${SS_UI.classBadge(v.target_class || v.targetClass || "ALL")}
+                ${SS_UI.badge(v.access || "FREE")}
+              </div>
+              <h2 class="text-white font-bold mt-3">${SS_UI.esc(v.title)}</h2>
+              <div class="text-xs text-slate-400 mt-1">${SS_UI.esc(v.category || v.chapter || "Lecture")}${v.batch_id ? ` • ${SS_UI.esc(v.batch_id)}` : ""}</div>
+            </div>
+            <div class="mt-5">
+              ${unlocked && ytId
+                ? `<button type="button" onclick="playVideo('${ytId}', '${SS_UI.esc(v.title).replace(/'/g, "")}')" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Watch Lecture</button>`
+                : `<a href="student.html" class="block text-center py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-semibold">Locked — Login / Batch Required</a>`
+              }
+            </div>
+          </div>`;
+      }).join("");
+
+      const firstOpen = filtered.find(v => isUnlocked(v) && extractYtId(v.url || v.id));
+      if (firstOpen && !document.getElementById("yt-frame").src) {
+        playVideo(extractYtId(firstOpen.url || firstOpen.id), firstOpen.title);
+      }
+    }
+
+    (async () => {
+      if (session && session.student_id) {
+        document.getElementById("lec-session-note").textContent =
+          `Logged in: ${session.student_id} (${session.primary_class || ""} • Batch: ${session.batch_id || "None"}).`;
+      }
+      allVideos = (cfg.videos || []).map(v => ({ ...v, url: v.id }));
+      try {
+        const res = await SS_UI.api({
+          action: "getCatalog",
+          student_id: session ? session.student_id : "",
+          dob: session ? session.dob : ""
+        });
+        if (res && res.ok && Array.isArray(res.items)) {
+          const sheetVids = res.items.filter(i => String(i.kind || "").toUpperCase() === "VIDEO");
+          if (sheetVids.length) allVideos = [...allVideos, ...sheetVids];
+        }
+      } catch {}
+      renderVideos();
+    })();
   </script>
 </body>
 </html>

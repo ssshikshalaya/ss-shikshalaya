@@ -10,7 +10,11 @@
 <body class="bg-[#07090F] text-slate-100 min-h-screen flex flex-col">
   <div id="nav"></div>
   <main class="max-w-7xl mx-auto px-4 py-10 flex-1 w-full space-y-10">
-    <h1 class="text-3xl font-bold text-white">Daily Posts, Reels/Shorts &amp; Social Updates</h1>
+    <div>
+      <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Open to All Students</div>
+      <h1 class="text-3xl font-bold text-white mt-1">Daily Posts, Reels/Shorts &amp; Social Updates</h1>
+      <p class="text-sm text-slate-400 mt-1">Public math proofs, shorts, and social updates are freely accessible to everyone.</p>
+    </div>
 
     <section>
       <h2 class="text-xl font-bold text-amber-400 mb-4">Reels &amp; Shorts</h2>
@@ -30,23 +34,50 @@
     document.getElementById("nav").innerHTML = SS_UI.nav("updates.html");
     document.getElementById("footer").innerHTML = SS_UI.footer();
 
-    document.getElementById("reels-grid").innerHTML = (cfg.reels || []).map(r => `
-      <a href="${SS_UI.esc(r.url)}" target="_blank" class="rounded-xl bg-[#0F1420] border border-slate-800 p-5 block hover:border-amber-500/50">
-        <div class="text-xs text-amber-400 font-semibold">${SS_UI.esc(r.platform)}</div>
-        <div class="text-white font-bold mt-1">${SS_UI.esc(r.title)}</div>
-      </a>
-    `).join("");
+    const staticReels = (cfg.reels || []).map(r => ({
+      platform: r.platform || "YouTube Shorts & Instagram",
+      title: r.title,
+      url: r.url
+    }));
+
+    function renderReels(items) {
+      document.getElementById("reels-grid").innerHTML = items.map(r => `
+        <a href="${SS_UI.esc(r.url)}" target="_blank" rel="noopener"
+          class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 block hover:border-amber-500/50 transition">
+          <div class="text-xs text-amber-400 font-semibold">${SS_UI.esc(r.platform)}</div>
+          <div class="text-white font-bold mt-1">${SS_UI.esc(r.title)}</div>
+          <div class="text-xs text-slate-400 mt-3">Watch →</div>
+        </a>
+      `).join("");
+    }
+
+    renderReels(staticReels);
 
     (async () => {
       const box = document.getElementById("posts-grid");
       try {
-        const res = await fetch(`${cfg.apiUrl}?action=getContent`).then(r => r.json());
-        const posts = ((res && res.items) || []).filter(i => String(i.kind || "").toUpperCase() === "POST");
+        const res = await fetch(`${cfg.apiUrl}?action=getPublicUpdates`).then(r => r.json());
+        const items = (res && res.items) || [];
+        const sheetReels = items
+          .filter(i => String(i.kind || "").toUpperCase() === "REEL")
+          .map(r => ({ platform: "Sheet Reel / Short", title: r.title, url: r.url }));
+        if (sheetReels.length) renderReels([...staticReels, ...sheetReels]);
+
+        const posts = items.filter(i => String(i.kind || "").toUpperCase() === "POST");
         box.innerHTML = posts.length
-          ? posts.map(p => `<div class="rounded-xl bg-[#0F1420] border border-slate-800 p-5"><div class="flex justify-between items-center"><span class="text-xs text-cyan-400">${SS_UI.esc(p.chapter || "")}</span>${SS_UI.badge(p.access)}</div><h3 class="text-white font-bold mt-2">${SS_UI.esc(p.title)}</h3>${p.url ? `<a href="${SS_UI.esc(p.url)}" target="_blank" class="inline-block mt-3 text-xs text-amber-400 font-semibold">Open Link →</a>` : ""}</div>`).join("")
-          : '<div class="rounded-xl bg-[#0F1420] border border-slate-800 p-5 text-sm text-slate-400">Add rows with kind = POST in your Content tab to display daily posts here.</div>';
+          ? posts.map(p => `
+              <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5">
+                <div class="flex justify-between items-center gap-2">
+                  <span class="text-xs text-cyan-400 font-mono">${SS_UI.esc(p.chapter || "Daily Concept")}</span>
+                  <span class="px-2 py-0.5 text-[11px] font-bold rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">OPEN</span>
+                </div>
+                <h3 class="text-white font-bold mt-2">${SS_UI.esc(p.title)}</h3>
+                ${p.url ? `<a href="${SS_UI.esc(p.url)}" target="_blank" rel="noopener" class="inline-block mt-3 text-xs text-amber-400 font-semibold hover:underline">Open Post →</a>` : ""}
+              </div>
+            `).join("")
+          : '<div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 text-sm text-slate-400">Add rows with kind = POST in the Admin portal or Content tab to display daily posts here.</div>';
       } catch {
-        box.innerHTML = '<div class="rounded-xl bg-[#0F1420] border border-slate-800 p-5 text-sm text-slate-400">Posts will appear once Sheet data is available.</div>';
+        box.innerHTML = '<div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 text-sm text-slate-400">Public posts will sync once your Sheet responds.</div>';
       }
     })();
   </script>

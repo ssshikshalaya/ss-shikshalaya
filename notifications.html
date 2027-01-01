@@ -10,27 +10,79 @@
 <body class="bg-[#07090F] text-slate-100 min-h-screen flex flex-col">
   <div id="nav"></div>
   <main class="max-w-5xl mx-auto px-4 py-10 flex-1 w-full space-y-6">
-    <h1 class="text-3xl font-bold text-white">Notifications &amp; Announcements</h1>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Scoped Feed</div>
+        <h1 class="text-3xl font-bold text-white mt-1">Notifications &amp; Announcements</h1>
+        <p id="scope-note" class="text-xs text-slate-400 mt-1">Showing notices relevant to your class and batch.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="setScope('ALL')" id="s-ALL" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold">All</button>
+        <button type="button" onclick="setScope('CLASS_9')" id="s-CLASS_9" class="px-3 py-1.5 rounded-lg bg-slate-900 text-slate-300 text-xs font-bold">Class 9</button>
+        <button type="button" onclick="setScope('CLASS_10')" id="s-CLASS_10" class="px-3 py-1.5 rounded-lg bg-slate-900 text-slate-300 text-xs font-bold">Class 10</button>
+        <button type="button" onclick="setScope('MY_BATCH')" id="s-MY_BATCH" class="px-3 py-1.5 rounded-lg bg-slate-900 text-slate-300 text-xs font-bold">My Batch</button>
+      </div>
+    </div>
     <div id="notif-list" class="space-y-4"></div>
   </main>
   <div id="footer"></div>
   <script src="js/config.js"></script>
   <script src="js/ui.js"></script>
   <script>
+    const cfg = window.SS_CONFIG;
+    const session = SS_UI.getStudentSession();
     document.getElementById("nav").innerHTML = SS_UI.nav("notifications.html");
     document.getElementById("footer").innerHTML = SS_UI.footer();
-    (async () => {
+
+    let scope = (session && session.primary_class) ? session.primary_class : "ALL";
+    if (session && session.batch_id) {
+      document.getElementById("scope-note").textContent = `Logged in as ${session.student_id} (${session.primary_class} • Batch: ${session.batch_id}).`;
+    }
+
+    async function setScope(next) {
+      scope = next;
+      ["ALL", "CLASS_9", "CLASS_10", "MY_BATCH"].forEach(k => {
+        const b = document.getElementById("s-" + k);
+        b.className = k === next
+          ? "px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold"
+          : "px-3 py-1.5 rounded-lg bg-slate-900 text-slate-300 text-xs font-bold";
+      });
+      await loadNotices();
+    }
+
+    async function loadNotices() {
       const box = document.getElementById("notif-list");
+      box.innerHTML = '<div class="rounded-xl bg-[#0F1420] border border-slate-800 p-6 text-sm text-slate-400">Loading notices...</div>';
       try {
-        const res = await fetch(`${window.SS_CONFIG.apiUrl}?action=getNotifications`).then(r => r.json());
-        const items = (res && res.items) || [];
+        const targetClass = scope === "MY_BATCH" ? ((session && session.primary_class) || "ALL") : scope;
+        const batchId = scope === "MY_BATCH" ? ((session && session.batch_id) || "") : "";
+        const qs = `action=getNotifications&target_class=${encodeURIComponent(targetClass)}&batch_id=${encodeURIComponent(batchId)}`;
+        const res = await fetch(`${cfg.apiUrl}?${qs}`).then(r => r.json());
+        let items = (res && res.items) || [];
+        if (scope === "MY_BATCH" && session && session.batch_id) {
+          items = items.filter(n => !n.batch_id || String(n.batch_id).trim() === String(session.batch_id).trim());
+        }
         box.innerHTML = items.length
-          ? items.map(n => `<div class="rounded-xl bg-[#0F1420] border border-slate-800 p-5"><div class="flex justify-between text-xs text-amber-400 font-semibold"><span>${SS_UI.esc(n.target_class || "All")}</span><span>${SS_UI.esc(n.posted_at || "")}</span></div><h2 class="text-lg font-bold text-white mt-1">${SS_UI.esc(n.title)}</h2><p class="text-sm text-slate-300 mt-2">${SS_UI.esc(n.message)}</p></div>`).join("")
-          : '<div class="rounded-xl bg-[#0F1420] border border-slate-800 p-6 text-sm text-slate-400">No notifications published yet.</div>';
+          ? items.map(n => `
+              <div class="rounded-xl bg-[#0F1420] border border-slate-800 p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+                  <div class="flex items-center gap-2">
+                    ${SS_UI.classBadge(n.target_class || "ALL")}
+                    ${n.batch_id ? `<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-mono">${SS_UI.esc(n.batch_id)}</span>` : ""}
+                  </div>
+                  <span class="text-slate-400 font-mono">${SS_UI.esc(n.posted_at || "")}</span>
+                </div>
+                <h2 class="text-lg font-bold text-white mt-2">${SS_UI.esc(n.title)}</h2>
+                <p class="text-sm text-slate-300 mt-2">${SS_UI.esc(n.message)}</p>
+              </div>
+            `).join("")
+          : '<div class="rounded-xl bg-[#0F1420] border border-slate-800 p-6 text-sm text-slate-400">No notifications for this filter right now.</div>';
       } catch {
         box.innerHTML = '<div class="rounded-xl bg-[#0F1420] border border-slate-800 p-6 text-sm text-slate-400">Unable to load notifications right now.</div>';
       }
-    })();
+    }
+
+    setScope(scope);
   </script>
 </body>
 </html>

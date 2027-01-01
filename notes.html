@@ -3,66 +3,120 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Notes — S.S. Shikshalaya</title>
+  <title>Notes Library — S.S. Shikshalaya</title>
   <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-[#07090F] text-slate-100 min-h-screen flex flex-col">
   <div id="nav"></div>
-  <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full grid lg:grid-cols-3 gap-6">
-    <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-4 h-fit">
-      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">LaTeX PDFs &amp; Booklets</h2>
-      <div id="notes-list" class="space-y-2"></div>
-    </div>
-    <div class="lg:col-span-2 rounded-2xl bg-[#0F1420] border border-slate-800 p-6 flex flex-col min-h-[380px]">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
-        <div>
-          <div id="note-meta" class="text-xs font-mono text-emerald-400"></div>
-          <h1 id="note-title" class="text-xl font-bold text-white mt-1"></h1>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="note-badge"></span>
-          <a id="note-open" href="#" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Open in Drive</a>
-        </div>
+  <main class="max-w-7xl mx-auto px-4 py-10 flex-1 w-full space-y-8">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Drive-Synced Library</div>
+        <h1 class="text-3xl font-bold text-white mt-1">LaTeX Notes &amp; Study PDFs</h1>
+        <p id="notes-session-note" class="text-xs text-slate-400 mt-1">FREE notes are open. PAID notes require login &amp; batch entitlement.</p>
       </div>
-      <div id="note-viewer" class="mt-6 flex-1 rounded-xl bg-slate-950 border border-slate-800 p-6 text-sm text-slate-300"></div>
+      <div class="flex flex-wrap gap-2">
+        <input id="note-search" oninput="renderNotes()" placeholder="Search chapter or title..." class="px-3 py-1.5 rounded-lg bg-[#0F1420] border border-slate-700 text-xs" />
+        <select id="note-class" onchange="renderNotes()" class="px-3 py-1.5 rounded-lg bg-[#0F1420] border border-slate-700 text-xs">
+          <option value="ALL">All Classes</option>
+          <option value="CLASS_9">Class 9</option>
+          <option value="CLASS_10">Class 10</option>
+        </select>
+        <select id="note-access" onchange="renderNotes()" class="px-3 py-1.5 rounded-lg bg-[#0F1420] border border-slate-700 text-xs">
+          <option value="ALL">All Access</option>
+          <option value="FREE">FREE</option>
+          <option value="PAID">PAID</option>
+        </select>
+      </div>
     </div>
+
+    <div id="notes-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
   </main>
   <div id="footer"></div>
   <script src="js/config.js"></script>
   <script src="js/ui.js"></script>
   <script>
     const cfg = window.SS_CONFIG;
+    const session = SS_UI.getStudentSession();
     document.getElementById("nav").innerHTML = SS_UI.nav("notes.html");
     document.getElementById("footer").innerHTML = SS_UI.footer();
 
-    function openNote(i) {
-      const n = cfg.notes[i];
-      const isPaid = String(n.access || "").toUpperCase() === "PAID";
-      document.getElementById("note-meta").textContent = `${n.chapter} • LaTeX PDF`;
-      document.getElementById("note-title").textContent = n.title;
-      document.getElementById("note-badge").innerHTML = SS_UI.badge(n.access);
-      document.getElementById("note-open").href = n.url || cfg.driveFolder;
-      document.getElementById("note-viewer").innerHTML = n.previewUrl
-        ? `<iframe src="${SS_UI.esc(n.previewUrl)}" class="w-full h-[500px] rounded-lg border-0"></iframe>`
-        : isPaid
-          ? `Paid material: Google Drive access is granted manually after payment verification. Email <a class="text-amber-400 underline" href="mailto:${SS_UI.esc(cfg.recommendedEmail)}">${SS_UI.esc(cfg.recommendedEmail)}</a> with your Gmail ID.`
-          : `Free material: click <strong>Open in Drive</strong> above to read or download this LaTeX note.`;
-      renderNotes(i);
+    let allNotes = [];
+
+    function isUnlocked(item) {
+      const access = String(item.access || "FREE").toUpperCase();
+      const targetClass = String(item.target_class || item.targetClass || "ALL").toUpperCase();
+      const batchId = String(item.batch_id || "").trim();
+      if (item.locked === true) return false;
+      if (access === "FREE") return true;
+      if (!session || !session.student_id) return false;
+      const entitled = Array.isArray(session.entitled_batches) ? session.entitled_batches : [];
+      if (batchId && entitled.includes(batchId)) return true;
+      if (targetClass !== "ALL" && session.primary_class && targetClass !== session.primary_class) return false;
+      return entitled.length > 0;
     }
 
-    function renderNotes(active) {
-      document.getElementById("notes-list").innerHTML = cfg.notes.map((n, i) => `
-        <button onclick="openNote(${i})" class="w-full text-left p-3.5 rounded-xl border transition ${i === active ? "bg-emerald-500/15 border-emerald-500" : "bg-slate-950 border-slate-800 hover:border-slate-600"}">
-          <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-emerald-400">
-            <span>${SS_UI.esc(n.chapter)}</span>
-            ${SS_UI.badge(n.access)}
-          </div>
-          <div class="text-sm font-semibold text-white mt-1">${SS_UI.esc(n.title)}</div>
-        </button>
-      `).join("");
+    function renderNotes() {
+      const q = (document.getElementById("note-search").value || "").trim().toLowerCase();
+      const cls = document.getElementById("note-class").value;
+      const acc = document.getElementById("note-access").value;
+
+      const list = allNotes.filter(n => {
+        const tc = String(n.target_class || n.targetClass || "ALL").toUpperCase();
+        const ac = String(n.access || "FREE").toUpperCase();
+        const matchQ = !q || `${n.title || ""} ${n.chapter || ""}`.toLowerCase().includes(q);
+        const matchC = cls === "ALL" || tc === cls || tc === "ALL";
+        const matchA = acc === "ALL" || ac === acc;
+        return matchQ && matchC && matchA;
+      });
+
+      document.getElementById("notes-grid").innerHTML = list.length
+        ? list.map(n => {
+            const unlocked = isUnlocked(n);
+            return `
+              <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    ${SS_UI.classBadge(n.target_class || n.targetClass || "ALL")}
+                    ${SS_UI.badge(n.access || "FREE")}
+                  </div>
+                  <h2 class="text-white font-bold mt-3">${SS_UI.esc(n.title)}</h2>
+                  <div class="text-xs text-slate-400 mt-1">${SS_UI.esc(n.chapter || "Study Material")}${n.batch_id ? ` • ${SS_UI.esc(n.batch_id)}` : ""}</div>
+                </div>
+                <div class="mt-5">
+                  ${unlocked && n.url
+                    ? `<a href="${SS_UI.esc(n.url)}" target="_blank" rel="noopener" class="block text-center py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Open PDF / Drive →</a>`
+                    : `<a href="mailto:${SS_UI.esc(cfg.recommendedEmail)}?subject=${encodeURIComponent("Notes Access Request: " + n.title)}" class="block text-center py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-semibold">Locked — Request via Email</a>`
+                  }
+                </div>
+              </div>`;
+          }).join("")
+        : '<div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 text-sm text-slate-400">No notes match your current filter.</div>';
     }
-    openNote(0);
+
+    (async () => {
+      if (session && session.student_id) {
+        document.getElementById("notes-session-note").textContent =
+          `Logged in: ${session.student_id} (${session.primary_class || ""} • Batch: ${session.batch_id || "None"}).`;
+      }
+      allNotes = [...(cfg.notes || [])];
+      try {
+        const res = await SS_UI.api({
+          action: "getCatalog",
+          student_id: session ? session.student_id : "",
+          dob: session ? session.dob : ""
+        });
+        if (res && res.ok && Array.isArray(res.items)) {
+          const sheetNotes = res.items.filter(i => String(i.kind || "").toUpperCase() === "NOTE");
+          const seen = new Set(allNotes.map(x => x.url || x.title));
+          sheetNotes.forEach(sn => {
+            if (!seen.has(sn.url || sn.title)) allNotes.push(sn);
+          });
+        }
+      } catch {}
+      renderNotes();
+    })();
   </script>
 </body>
 </html>

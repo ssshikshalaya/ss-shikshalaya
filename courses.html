@@ -3,18 +3,37 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Courses — S.S. Shikshalaya</title>
+  <title>Courses &amp; Batches — S.S. Shikshalaya</title>
   <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-[#07090F] text-slate-100 min-h-screen flex flex-col">
   <div id="nav"></div>
   <main class="max-w-7xl mx-auto px-4 py-10 flex-1 w-full space-y-8">
-    <div>
-      <h1 class="text-3xl font-bold text-white">Courses &amp; Batches</h1>
-      <p class="text-sm text-slate-400 mt-1">All fee schedules are currently marked coming soon. Contact via email (recommended) to register interest.</p>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Batch Structure</div>
+        <h1 class="text-3xl font-bold text-white mt-1">Courses &amp; Batches</h1>
+        <p class="text-sm text-slate-400 mt-1">
+          Paid lectures, notes, and tests are scoped to your enrolled batch. Class 10 students only access a Class 9 paid course if explicitly assigned in their entitlements.
+        </p>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="filterCourses('ALL')" id="f-ALL" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">All</button>
+        <button type="button" onclick="filterCourses('CLASS_9')" id="f-CLASS_9" class="px-3.5 py-2 rounded-xl bg-slate-900 text-slate-300 text-xs font-bold">Class 9</button>
+        <button type="button" onclick="filterCourses('CLASS_10')" id="f-CLASS_10" class="px-3.5 py-2 rounded-xl bg-slate-900 text-slate-300 text-xs font-bold">Class 10</button>
+      </div>
     </div>
+
     <div id="courses-list" class="grid md:grid-cols-3 gap-6"></div>
+
+    <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="text-lg font-bold text-white">Already Enrolled? Open Your Batch Hub</h2>
+        <p class="text-xs text-slate-400 mt-1">Log in with your Student ID and Date of Birth to view your batch profile, schedule, and batch-only updates.</p>
+      </div>
+      <a href="student.html" class="px-5 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm">Go to Batch Hub</a>
+    </div>
   </main>
   <div id="footer"></div>
   <script src="js/config.js"></script>
@@ -23,17 +42,46 @@
     const cfg = window.SS_CONFIG;
     document.getElementById("nav").innerHTML = SS_UI.nav("courses.html");
     document.getElementById("footer").innerHTML = SS_UI.footer();
-    document.getElementById("courses-list").innerHTML = cfg.courses.map(c => `
-      <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 flex flex-col justify-between">
-        <div>
-          <div class="flex justify-between items-center"><span class="text-xs font-bold text-amber-400">${SS_UI.esc(c.tag)}</span>${SS_UI.badge(c.access)}</div>
-          <h2 class="text-xl font-bold text-white mt-3">${SS_UI.esc(c.title)}</h2>
-          <div class="text-sm text-emerald-400 mt-1">${SS_UI.esc(c.feeLabel)}</div>
-          <ul class="mt-4 space-y-2 text-sm text-slate-300">${c.highlights.map(h => `<li>✓ ${SS_UI.esc(h)}</li>`).join("")}</ul>
+
+    let activeFilter = "ALL";
+    function filterCourses(cls) {
+      activeFilter = cls;
+      ["ALL", "CLASS_9", "CLASS_10"].forEach(k => {
+        const b = document.getElementById("f-" + k);
+        b.className = k === cls
+          ? "px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold"
+          : "px-3.5 py-2 rounded-xl bg-slate-900 text-slate-300 text-xs font-bold";
+      });
+      render();
+    }
+
+    function render() {
+      const list = (cfg.courses || []).filter(c => activeFilter === "ALL" || c.targetClass === activeFilter || c.targetClass === "ALL");
+      document.getElementById("courses-list").innerHTML = list.map(c => `
+        <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-amber-400">${SS_UI.esc(c.tag)}</span>
+                ${SS_UI.classBadge(c.targetClass)}
+              </div>
+              ${SS_UI.badge(c.access)}
+            </div>
+            <h2 class="text-xl font-bold text-white mt-3">${SS_UI.esc(c.title)}</h2>
+            <div class="text-sm font-mono text-emerald-400 mt-1">${SS_UI.esc(c.feeLabel)}</div>
+            <div class="text-[11px] font-mono text-slate-500 mt-1">Batch ID: ${SS_UI.esc(c.batchId)}</div>
+            <ul class="mt-4 space-y-2 text-sm text-slate-300">
+              ${(c.highlights || []).map(h => `<li>✓ ${SS_UI.esc(h)}</li>`).join("")}
+            </ul>
+          </div>
+          <a href="mailto:${SS_UI.esc(cfg.recommendedEmail)}?subject=${encodeURIComponent("Batch Inquiry: " + c.title + " (" + c.batchId + ")")}"
+            class="mt-6 block text-center py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
+            Inquire via Email (Recommended)
+          </a>
         </div>
-        <a href="mailto:${SS_UI.esc(cfg.recommendedEmail)}?subject=${encodeURIComponent("Course Inquiry: " + c.title)}" class="mt-6 block text-center py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm">Inquire via Email</a>
-      </div>
-    `).join("");
+      `).join("");
+    }
+    render();
   </script>
 </body>
 </html>

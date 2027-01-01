@@ -1,10 +1,25 @@
 ﻿{
-  "name": "S.S. Shikshalaya",
+  "name": "S.S. Shikshalaya — Mathematics Institute",
   "short_name": "SS Shikshalaya",
+  "description": "Class 9 & 10 Mathematics coaching, Ganita Manjari & CBSE batches, LaTeX notes, lectures, DPPs, and CBT + Theory tests.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#07090F",
   "theme_color": "#F59E0B",
-  "icons": []
+  "icons": [
+    {
+      "src": "assets/ig-qr.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/ig-qr.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
