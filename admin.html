@@ -3,25 +3,134 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Admin Console — S.S. Shikshalaya</title>
+  <title>Admin Command Center — S.S. Shikshalaya</title>
   <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-[#07090F] text-slate-100 min-h-screen flex flex-col">
   <div id="nav"></div>
-  <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full space-y-8">
-    <div>
-      <h1 class="text-3xl font-bold text-white">Admin Console</h1>
-      <p class="text-xs text-slate-400 mt-1">Passcode is verified server-side against Google Apps Script Properties (never stored in HTML/JS).</p>
+  <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-bold text-white">Admin Command Center</h1>
+        <p class="text-xs text-slate-400 mt-1">Updates written here save straight to Google Sheets via Apps Script (server-checked passcode).</p>
+      </div>
+      <div class="flex gap-2 items-center">
+        <input id="admin-pass" type="password" placeholder="Admin Passcode" class="px-4 py-2 rounded-lg bg-[#0F1420] border border-slate-700 text-sm" />
+        <button onclick="unlockAll()" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold text-sm">Unlock &amp; Sync</button>
+      </div>
     </div>
 
-    <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 flex flex-wrap gap-3 items-center">
-      <input id="admin-pass" type="password" placeholder="Enter Admin Passcode" class="px-4 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
-      <button onclick="loadSubs()" class="px-5 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold text-sm">Load Submissions</button>
+    <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3 text-xs font-bold">
+      <button onclick="tab('subs')" id="t-subs" class="px-3.5 py-2 rounded-lg bg-amber-500 text-slate-950">Submissions</button>
+      <button onclick="tab('mail')" id="t-mail" class="px-3.5 py-2 rounded-lg bg-slate-900 text-slate-300">Mail &amp; WhatsApp</button>
+      <button onclick="tab('content')" id="t-content" class="px-3.5 py-2 rounded-lg bg-slate-900 text-slate-300">Lectures / Notes / Posts</button>
+      <button onclick="tab('tests')" id="t-tests" class="px-3.5 py-2 rounded-lg bg-slate-900 text-slate-300">Tests &amp; Questions</button>
+      <button onclick="tab('students')" id="t-students" class="px-3.5 py-2 rounded-lg bg-slate-900 text-slate-300">Students &amp; Referrals</button>
+      <button onclick="tab('notices')" id="t-notices" class="px-3.5 py-2 rounded-lg bg-slate-900 text-slate-300">Notices</button>
     </div>
 
-    <section class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 space-y-4">
-      <h2 class="text-lg font-bold text-white">Post Notice</h2>
+    <!-- SUBMISSIONS -->
+    <section id="p-subs" class="space-y-4"></section>
+
+    <!-- MAIL & WHATSAPP -->
+    <section id="p-mail" class="hidden rounded-2xl bg-[#0F1420] border border-slate-800 p-6 space-y-4">
+      <h2 class="text-lg font-bold text-amber-400">Broadcast Update (Email + WhatsApp Draft)</h2>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <select id="m-class" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
+          <option value="All">All Classes</option>
+          <option value="Class 9">Class 9</option>
+          <option value="Class 10">Class 10</option>
+        </select>
+        <input id="m-subject" placeholder="Email Subject" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+      </div>
+      <textarea id="m-body" rows="4" placeholder="Write update, test schedule, or announcement..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm"></textarea>
+      <div class="flex flex-wrap gap-3">
+        <button onclick="sendBroadcastEmail()" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold text-sm">Send Batch Email</button>
+        <button onclick="openWaBroadcast()" class="px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold text-sm">Open WhatsApp Draft</button>
+      </div>
+      <div id="m-status" class="text-xs text-emerald-400"></div>
+    </section>
+
+    <!-- CONTENT -->
+    <section id="p-content" class="hidden space-y-6">
+      <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 space-y-3">
+        <h2 class="text-lg font-bold text-emerald-400">Add Lecture / Note / Daily Post / Reel</h2>
+        <div class="grid sm:grid-cols-5 gap-3">
+          <select id="c-kind" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
+            <option value="VIDEO">VIDEO (Lecture)</option>
+            <option value="NOTE">NOTE (PDF/Drive)</option>
+            <option value="POST">POST (Daily Post)</option>
+            <option value="REEL">REEL (Short/Reel)</option>
+          </select>
+          <select id="c-access" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
+            <option value="FREE">FREE</option>
+            <option value="PAID">PAID</option>
+          </select>
+          <input id="c-chapter" placeholder="Chapter / Tag" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <input id="c-title" placeholder="Title" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <input id="c-url" placeholder="YouTube ID or Drive/Post URL" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        </div>
+        <button onclick="addContent()" class="px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold text-sm">Save to Sheet</button>
+      </div>
+      <div id="c-list" class="space-y-2"></div>
+    </section>
+
+    <!-- TESTS & QUESTIONS -->
+    <section id="p-tests" class="hidden space-y-6">
+      <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 space-y-3">
+        <h2 class="text-lg font-bold text-cyan-400">Create Test</h2>
+        <div class="grid sm:grid-cols-4 gap-3">
+          <input id="t-id" placeholder="test_id (e.g., T_CLS10_1)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <input id="t-title" placeholder="Test Title" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <select id="t-class" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
+            <option value="Class 9">Class 9</option>
+            <option value="Class 10">Class 10</option>
+          </select>
+          <input id="t-dur" type="number" value="60" placeholder="Duration (min)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        </div>
+        <button onclick="addTest()" class="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold text-sm">Add Test</button>
+      </div>
+      <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 space-y-3">
+        <h2 class="text-lg font-bold text-amber-400">Add Question</h2>
+        <div class="grid sm:grid-cols-4 gap-3">
+          <input id="q-testid" placeholder="test_id" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <select id="q-type" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
+            <option value="MCQ">MCQ</option>
+            <option value="NUM">NUM</option>
+            <option value="THEORY">THEORY</option>
+          </select>
+          <input id="q-marks" type="number" value="4" placeholder="Marks" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <input id="q-ans" placeholder="Correct Answer (MCQ/NUM)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        </div>
+        <input id="q-prompt" placeholder="Question prompt" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <input id="q-opts" placeholder='Options JSON for MCQ, e.g. ["A","B","C","D"]' class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        <button onclick="addQuestion()" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold text-sm">Add Question</button>
+      </div>
+    </section>
+
+    <!-- STUDENTS & REFERRALS -->
+    <section id="p-students" class="hidden space-y-6">
+      <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 space-y-3">
+        <h2 class="text-lg font-bold text-amber-400">Enroll Student</h2>
+        <div class="grid sm:grid-cols-5 gap-3">
+          <input id="s-id" placeholder="Student ID" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <input id="s-dob" type="date" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <input id="s-name" placeholder="Name" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <select id="s-class" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm">
+            <option value="Class 9">Class 9</option>
+            <option value="Class 10">Class 10</option>
+          </select>
+          <input id="s-email" placeholder="Student Gmail" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+        </div>
+        <button onclick="addStudent()" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold text-sm">Save Student</button>
+      </div>
+      <div id="ref-list" class="space-y-2"></div>
+    </section>
+
+    <!-- NOTICES -->
+    <section id="p-notices" class="hidden rounded-2xl bg-[#0F1420] border border-slate-800 p-6 space-y-4">
+      <h2 class="text-lg font-bold text-white">Publish Notice</h2>
       <div class="grid sm:grid-cols-3 gap-3">
         <input id="n-title" placeholder="Notice Title" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
         <input id="n-class" placeholder="Class 9 / Class 10 / All" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
@@ -29,8 +138,6 @@
       </div>
       <button onclick="addNotice()" class="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold text-sm">Publish Notice</button>
     </section>
-
-    <section id="subs-box" class="space-y-4"></section>
   </main>
   <div id="footer"></div>
   <script src="js/config.js"></script>
@@ -40,64 +147,183 @@
     document.getElementById("nav").innerHTML = SS_UI.nav("admin.html");
     document.getElementById("footer").innerHTML = SS_UI.footer();
 
+    const panels = ["subs","mail","content","tests","students","notices"];
+    function tab(name) {
+      panels.forEach(p => {
+        document.getElementById("p-" + p).classList.toggle("hidden", p !== name);
+        const btn = document.getElementById("t-" + p);
+        btn.className = p === name ? "px-3.5 py-2 rounded-lg bg-amber-500 text-slate-950" : "px-3.5 py-2 rounded-lg bg-slate-900 text-slate-300";
+      });
+    }
     function pass() { return document.getElementById("admin-pass").value; }
 
+    async function unlockAll() {
+      await loadSubs();
+      await loadContentAdmin();
+      await loadRefsAdmin();
+    }
+
     async function loadSubs() {
-      const box = document.getElementById("subs-box");
+      const box = document.getElementById("p-subs");
       const res = await SS_UI.api({ action: "adminListSubmissions", passcode: pass() });
       if (!res || !res.ok) {
-        box.innerHTML = `<div class="p-4 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-300 text-sm">${SS_UI.esc((res && res.error) || "Unauthorized.")}</div>`;
+        box.innerHTML = `<div class="p-4 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-300 text-sm">${SS_UI.esc((res && res.error) || "Enter passcode and click Unlock & Sync.")}</div>`;
         return;
       }
-      const list = res.submissions || [];
-      box.innerHTML = list.map(s => {
+      box.innerHTML = (res.submissions || []).map(s => {
         const waText = encodeURIComponent(`S.S. Shikshalaya Result (${s.test_id}): Final Score ${s.final_score || "Pending"}`);
         return `
           <div class="rounded-xl bg-[#0F1420] border border-slate-800 p-5 space-y-3 text-sm">
-            <div class="flex flex-wrap justify-between gap-2">
-              <div class="font-mono text-white font-bold">${SS_UI.esc(s.sub_id)} • Student: ${SS_UI.esc(s.student_id)} • Test: ${SS_UI.esc(s.test_id)}</div>
-              <div class="text-xs font-mono text-amber-400">Auto: ${SS_UI.esc(s.auto_score)} | Released: ${SS_UI.esc(s.released)}</div>
+            <div class="flex flex-wrap justify-between gap-2 font-mono">
+              <span class="text-white font-bold">${SS_UI.esc(s.sub_id)} • ${SS_UI.esc(s.student_id)} • ${SS_UI.esc(s.test_id)}</span>
+              <span class="text-amber-400 text-xs">Auto: ${SS_UI.esc(s.auto_score)} | Released: ${SS_UI.esc(s.released)}</span>
             </div>
             <div class="text-xs text-rose-400 font-mono">Flags: ${SS_UI.esc(s.cheat_flags_json)}</div>
-            <div class="text-xs text-cyan-400 break-all">Theory Uploads: ${SS_UI.esc(s.theory_uploads_json)}</div>
+            <div class="text-xs text-cyan-400 break-all">Uploads: ${SS_UI.esc(s.theory_uploads_json)}</div>
             <div class="flex flex-wrap gap-2 items-center">
-              <input id="th-${SS_UI.esc(s.sub_id)}" value="${SS_UI.esc(s.theory_score || 0)}" placeholder="Theory marks" class="w-28 px-3 py-1.5 rounded bg-slate-950 border border-slate-700 text-xs font-mono" />
+              <input id="th-${SS_UI.esc(s.sub_id)}" value="${SS_UI.esc(s.theory_score || 0)}" class="w-24 px-3 py-1.5 rounded bg-slate-950 border border-slate-700 text-xs font-mono" />
               <button onclick="gradeAndRelease('${SS_UI.esc(s.sub_id)}')" class="px-3 py-1.5 rounded bg-emerald-600 text-white text-xs font-bold">Grade &amp; Release</button>
               <button onclick="sendEmail('${SS_UI.esc(s.sub_id)}')" class="px-3 py-1.5 rounded bg-amber-500 text-slate-950 text-xs font-bold">Email Result</button>
               <a href="https://wa.me/${cfg.whatsapp}?text=${waText}" target="_blank" class="px-3 py-1.5 rounded bg-slate-800 text-emerald-300 text-xs font-semibold">WhatsApp Draft</a>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("") || '<div class="text-sm text-slate-400">No submissions yet.</div>';
     }
 
     async function gradeAndRelease(subId) {
       const theory = Number(document.getElementById("th-" + subId).value || 0);
       const res = await SS_UI.api({ action: "adminGradeAndRelease", passcode: pass(), sub_id: subId, theory_score: theory, released: true });
-      alert(res && res.ok ? `Released! Final score: ${res.final_score}` : (res && res.error) || "Error");
+      alert(res && res.ok ? `Released! Total: ${res.final_score}` : res.error);
       loadSubs();
     }
 
     async function sendEmail(subId) {
       const res = await SS_UI.api({ action: "adminSendResultEmail", passcode: pass(), sub_id: subId });
-      alert(res && res.ok ? `Sent to ${res.sent_to}` : (res && res.error) || "Email failed");
+      alert(res && res.ok ? `Emailed ${res.sent_to}` : res.error);
+    }
+
+    async function sendBroadcastEmail() {
+      const res = await SS_UI.api({
+        action: "adminSendUpdateEmail", passcode: pass(),
+        target_class: document.getElementById("m-class").value,
+        subject: document.getElementById("m-subject").value.trim(),
+        message: document.getElementById("m-body").value.trim()
+      });
+      document.getElementById("m-status").textContent = res && res.ok ? `Sent to ${res.count} student(s).` : res.error;
+    }
+
+    function openWaBroadcast() {
+      const txt = encodeURIComponent(`${document.getElementById("m-subject").value}\n\n${document.getElementById("m-body").value}`);
+      window.open(`https://wa.me/${cfg.whatsapp}?text=${txt}`, "_blank");
+    }
+
+    async function addContent() {
+      const res = await SS_UI.api({
+        action: "adminAddContent", passcode: pass(),
+        content: {
+          item_id: "C_" + Date.now(),
+          kind: document.getElementById("c-kind").value,
+          access: document.getElementById("c-access").value,
+          title: document.getElementById("c-title").value.trim(),
+          url: document.getElementById("c-url").value.trim(),
+          chapter: document.getElementById("c-chapter").value.trim(),
+          posted_at: new Date().toISOString().slice(0, 10)
+        }
+      });
+      alert(res && res.ok ? "Saved to Content sheet." : res.error);
+      loadContentAdmin();
+    }
+
+    async function loadContentAdmin() {
+      const res = await SS_UI.api({ action: "adminListContent", passcode: pass() });
+      if (!res || !res.ok) return;
+      document.getElementById("c-list").innerHTML = (res.items || []).map(i => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-[#0F1420] border border-slate-800 text-xs">
+          <span><strong>[${SS_UI.esc(i.kind)}]</strong> ${SS_UI.esc(i.title)} (${SS_UI.esc(i.access)})</span>
+          <button onclick="delRow('Content','item_id','${SS_UI.esc(i.item_id)}',loadContentAdmin)" class="text-rose-400 font-bold">Delete</button>
+        </div>`).join("");
+    }
+
+    async function addTest() {
+      const res = await SS_UI.api({
+        action: "adminAddTest", passcode: pass(),
+        test: {
+          test_id: document.getElementById("t-id").value.trim(),
+          title: document.getElementById("t-title").value.trim(),
+          class: document.getElementById("t-class").value,
+          mode: "HYBRID", start_at: "", end_at: "",
+          duration_min: Number(document.getElementById("t-dur").value || 60),
+          publish_at: "", status: "LIVE"
+        }
+      });
+      alert(res && res.ok ? "Test added." : res.error);
+    }
+
+    async function addQuestion() {
+      const res = await SS_UI.api({
+        action: "adminAddQuestion", passcode: pass(),
+        question: {
+          q_id: "Q_" + Date.now().toString().slice(-5),
+          test_id: document.getElementById("q-testid").value.trim(),
+          type: document.getElementById("q-type").value,
+          prompt: document.getElementById("q-prompt").value.trim(),
+          options_json: document.getElementById("q-opts").value.trim() || "[]",
+          marks: Number(document.getElementById("q-marks").value || 4),
+          negative_marks: 1,
+          correct_answer: document.getElementById("q-ans").value.trim(),
+          model_solution: ""
+        }
+      });
+      alert(res && res.ok ? "Question added." : res.error);
+    }
+
+    async function addStudent() {
+      const res = await SS_UI.api({
+        action: "adminAddStudent", passcode: pass(),
+        student: {
+          student_id: document.getElementById("s-id").value.trim(),
+          dob: document.getElementById("s-dob").value.trim(),
+          name: document.getElementById("s-name").value.trim(),
+          class: document.getElementById("s-class").value,
+          email: document.getElementById("s-email").value.trim(),
+          parent_phone: "", allowed_batches: "", ref_code: ""
+        }
+      });
+      alert(res && res.ok ? "Student saved." : res.error);
+    }
+
+    async function loadRefsAdmin() {
+      const res = await SS_UI.api({ action: "adminListReferrals", passcode: pass() });
+      if (!res || !res.ok) return;
+      document.getElementById("ref-list").innerHTML = (res.referrals || []).map(r => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-[#0F1420] border border-slate-800 text-xs">
+          <span>${SS_UI.esc(r.referrer_student_id)} → ${SS_UI.esc(r.referred_name)} (${SS_UI.esc(r.status)})</span>
+          <button onclick="approveRef('${SS_UI.esc(r.ref_id)}')" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold">Mark Verified</button>
+        </div>`).join("");
+    }
+
+    async function approveRef(refId) {
+      await SS_UI.api({ action: "adminUpdateReferral", passcode: pass(), ref_id: refId, patch: { status: "VERIFIED" } });
+      loadRefsAdmin();
     }
 
     async function addNotice() {
       const res = await SS_UI.api({
-        action: "adminAddNotification",
-        passcode: pass(),
+        action: "adminAddNotification", passcode: pass(),
         notification: {
           notif_id: "N_" + Date.now(),
           title: document.getElementById("n-title").value.trim(),
           message: document.getElementById("n-msg").value.trim(),
           target_class: document.getElementById("n-class").value.trim() || "All",
-          pin: "FALSE",
-          posted_at: new Date().toISOString().slice(0, 10),
-          expires_at: ""
+          pin: "FALSE", posted_at: new Date().toISOString().slice(0, 10), expires_at: ""
         }
       });
-      alert(res && res.ok ? "Notice published." : (res && res.error) || "Failed");
+      alert(res && res.ok ? "Notice published." : res.error);
+    }
+
+    async function delRow(tabName, idCol, idVal, cb) {
+      await SS_UI.api({ action: "adminDeleteRow", passcode: pass(), tab: tabName, id_col: idCol, id_val: idVal });
+      if (cb) cb();
     }
   </script>
 </body>
