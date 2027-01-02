@@ -3,120 +3,104 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Notes Library — S.S. Shikshalaya</title>
-  <link rel="manifest" href="manifest.json" />
+  <title>Study Notes — S.S. Shikshalaya</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-[#07090F] text-slate-100 min-h-screen flex flex-col">
   <div id="nav"></div>
-  <main class="max-w-7xl mx-auto px-4 py-10 flex-1 w-full space-y-8">
-    <div class="flex flex-wrap items-end justify-between gap-4">
+
+  <main class="max-w-7xl mx-auto px-4 py-10 flex-1 w-full space-y-6">
+    <section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
       <div>
-        <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Drive-Synced Library</div>
-        <h1 class="text-3xl font-bold text-white mt-1">LaTeX Notes &amp; Study PDFs</h1>
-        <p id="notes-session-note" class="text-xs text-slate-400 mt-1">FREE notes are open. PAID notes require login &amp; batch entitlement.</p>
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Isolated Study Material</span>
+        <h1 class="text-3xl font-black text-white mt-1">Notes &amp; Practice Sheets</h1>
+        <p class="text-sm text-slate-400 mt-1">Each note opens as an individual file link so shared folder browsing stays blocked.</p>
       </div>
       <div class="flex flex-wrap gap-2">
-        <input id="note-search" oninput="renderNotes()" placeholder="Search chapter or title..." class="px-3 py-1.5 rounded-lg bg-[#0F1420] border border-slate-700 text-xs" />
-        <select id="note-class" onchange="renderNotes()" class="px-3 py-1.5 rounded-lg bg-[#0F1420] border border-slate-700 text-xs">
+        <select id="note-class" onchange="renderNotes()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs">
           <option value="ALL">All Classes</option>
-          <option value="CLASS_9">Class 9</option>
-          <option value="CLASS_10">Class 10</option>
         </select>
-        <select id="note-access" onchange="renderNotes()" class="px-3 py-1.5 rounded-lg bg-[#0F1420] border border-slate-700 text-xs">
-          <option value="ALL">All Access</option>
-          <option value="FREE">FREE</option>
-          <option value="PAID">PAID</option>
-        </select>
+        <input id="note-q" oninput="renderNotes()" placeholder="Search chapter / topic..." class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs w-56" />
       </div>
-    </div>
+    </section>
 
-    <div id="notes-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    <section id="notes-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></section>
   </main>
+
   <div id="footer"></div>
+
   <script src="js/config.js"></script>
   <script src="js/ui.js"></script>
   <script>
-    const cfg = window.SS_CONFIG;
-    const session = SS_UI.getStudentSession();
+    const cfg = window.SS_CONFIG || {};
+    const seed = cfg.seed || {};
     document.getElementById("nav").innerHTML = SS_UI.nav("notes.html");
     document.getElementById("footer").innerHTML = SS_UI.footer();
 
-    let allNotes = [];
+    const allClasses = (seed.classesActive || []).concat(seed.classesFuture || []);
+    document.getElementById("note-class").innerHTML += allClasses.map(c => `<option value="${SS_UI.esc(c)}">${SS_UI.classLabel(c)}</option>`).join("");
 
-    function isUnlocked(item) {
-      const access = String(item.access || "FREE").toUpperCase();
-      const targetClass = String(item.target_class || item.targetClass || "ALL").toUpperCase();
-      const batchId = String(item.batch_id || "").trim();
-      if (item.locked === true) return false;
-      if (access === "FREE") return true;
-      if (!session || !session.student_id) return false;
-      const entitled = Array.isArray(session.entitled_batches) ? session.entitled_batches : [];
-      if (batchId && entitled.includes(batchId)) return true;
-      if (targetClass !== "ALL" && session.primary_class && targetClass !== session.primary_class) return false;
-      return entitled.length > 0;
-    }
+    let notes = [
+      {
+        id: "NOTE_SAMPLE_1",
+        title: "Sample Study Sheet (Per-File Link)",
+        chapter: "Getting Started",
+        target_class: "CLASS_9",
+        access: "FREE",
+        url: ""
+      }
+    ];
 
     function renderNotes() {
-      const q = (document.getElementById("note-search").value || "").trim().toLowerCase();
       const cls = document.getElementById("note-class").value;
-      const acc = document.getElementById("note-access").value;
+      const q = document.getElementById("note-q").value.trim().toLowerCase();
 
-      const list = allNotes.filter(n => {
-        const tc = String(n.target_class || n.targetClass || "ALL").toUpperCase();
-        const ac = String(n.access || "FREE").toUpperCase();
-        const matchQ = !q || `${n.title || ""} ${n.chapter || ""}`.toLowerCase().includes(q);
-        const matchC = cls === "ALL" || tc === cls || tc === "ALL";
-        const matchA = acc === "ALL" || ac === acc;
-        return matchQ && matchC && matchA;
+      const filtered = notes.filter(n => {
+        if (String(n.active || "TRUE").toUpperCase() === "FALSE") return false;
+        const cMatch = cls === "ALL" || String(n.target_class || "").toUpperCase() === cls || String(n.target_class || "").toUpperCase() === "ALL";
+        const hay = [n.title, n.chapter, n.subject].join(" ").toLowerCase();
+        return cMatch && (!q || hay.includes(q));
       });
 
-      document.getElementById("notes-grid").innerHTML = list.length
-        ? list.map(n => {
-            const unlocked = isUnlocked(n);
-            return `
-              <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 flex flex-col justify-between">
-                <div>
-                  <div class="flex items-center justify-between gap-2">
-                    ${SS_UI.classBadge(n.target_class || n.targetClass || "ALL")}
-                    ${SS_UI.badge(n.access || "FREE")}
-                  </div>
-                  <h2 class="text-white font-bold mt-3">${SS_UI.esc(n.title)}</h2>
-                  <div class="text-xs text-slate-400 mt-1">${SS_UI.esc(n.chapter || "Study Material")}${n.batch_id ? ` • ${SS_UI.esc(n.batch_id)}` : ""}</div>
-                </div>
-                <div class="mt-5">
-                  ${unlocked && n.url
-                    ? `<a href="${SS_UI.esc(n.url)}" target="_blank" rel="noopener" class="block text-center py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Open PDF / Drive →</a>`
-                    : `<a href="mailto:${SS_UI.esc(cfg.recommendedEmail)}?subject=${encodeURIComponent("Notes Access Request: " + n.title)}" class="block text-center py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-semibold">Locked — Request via Email</a>`
-                  }
-                </div>
-              </div>`;
-          }).join("")
-        : '<div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 text-sm text-slate-400">No notes match your current filter.</div>';
+      const grid = document.getElementById("notes-grid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="sm:col-span-2 lg:col-span-3 p-8 rounded-2xl bg-[#0F1420] border border-slate-800 text-center text-sm text-slate-400">No notes match this filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(n => {
+        const safeFile = SS_UI.safeDriveFileLink(n.url);
+        const btn = safeFile
+          ? `<a href="${SS_UI.esc(safeFile)}" target="_blank" rel="noopener" class="inline-block px-3.5 py-2 rounded-xl bg-cyan-500 text-slate-950 text-xs font-bold">Open File</a>`
+          : `<span class="inline-block px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-400 text-xs">File link pending / folder URL blocked</span>`;
+        return `
+          <article class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="text-cyan-300 font-semibold">${SS_UI.classLabel(n.target_class)}</span>
+                <span class="text-amber-300 font-bold">${SS_UI.esc(n.access || "FREE")}</span>
+              </div>
+              <h2 class="font-bold text-white text-base leading-snug">${SS_UI.esc(n.title)}</h2>
+              <div class="text-xs text-slate-400">${SS_UI.esc(n.chapter || "General")}</div>
+            </div>
+            <div>${btn}</div>
+          </article>
+        `;
+      }).join("");
     }
 
-    (async () => {
-      if (session && session.student_id) {
-        document.getElementById("notes-session-note").textContent =
-          `Logged in: ${session.student_id} (${session.primary_class || ""} • Batch: ${session.batch_id || "None"}).`;
-      }
-      allNotes = [...(cfg.notes || [])];
+    async function loadLiveNotes() {
       try {
-        const res = await SS_UI.api({
-          action: "getCatalog",
-          student_id: session ? session.student_id : "",
-          dob: session ? session.dob : ""
-        });
-        if (res && res.ok && Array.isArray(res.items)) {
-          const sheetNotes = res.items.filter(i => String(i.kind || "").toUpperCase() === "NOTE");
-          const seen = new Set(allNotes.map(x => x.url || x.title));
-          sheetNotes.forEach(sn => {
-            if (!seen.has(sn.url || sn.title)) allNotes.push(sn);
-          });
+        const res = await SS_UI.api({ action: "listContent", kind: "NOTE" });
+        if (res && res.ok && Array.isArray(res.items) && res.items.length) {
+          notes = res.items;
+          renderNotes();
         }
-      } catch {}
-      renderNotes();
-    })();
+      } catch (_) {}
+    }
+
+    renderNotes();
+    loadLiveNotes();
   </script>
 </body>
 </html>

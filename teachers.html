@@ -1,0 +1,135 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Faculty Directory — S.S. Shikshalaya</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .tilt-card {
+      transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+    }
+    .tilt-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(245, 158, 11, 0.55);
+      box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.75);
+    }
+  </style>
+</head>
+<body class="bg-[#07090F] text-slate-100 min-h-screen flex flex-col">
+  <div id="nav"></div>
+
+  <main class="max-w-7xl mx-auto px-4 py-10 flex-1 w-full space-y-8">
+    <section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Multi-Teacher Faculty</span>
+        <h1 class="text-3xl font-black text-white mt-1">Our Educators</h1>
+        <p class="text-sm text-slate-400 mt-1">Filter by class or subject as our teaching team expands across Classes 5–10 and beyond.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <select id="filter-class" onchange="renderTeachers()" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200">
+          <option value="ALL">All Classes</option>
+        </select>
+        <input id="filter-subject" oninput="renderTeachers()" placeholder="Search subject or name..." class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 w-56" />
+      </div>
+    </section>
+
+    <section id="teachers-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></section>
+
+    <section class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-lg font-bold text-white">Interested in Teaching With Us?</h2>
+        <p class="text-xs text-slate-400 mt-1">We welcome educators for Classes 5–10, and upcoming Classes 11–12 &amp; Competitive tracks.</p>
+      </div>
+      <a href="index.html#teach-with-us" class="px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400 transition shrink-0">Apply as Faculty</a>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const cfg = window.SS_CONFIG || {};
+    const seed = cfg.seed || {};
+    document.getElementById("nav").innerHTML = SS_UI.nav("teachers.html");
+    document.getElementById("footer").innerHTML = SS_UI.footer();
+
+    const allClasses = (seed.classesActive || []).concat(seed.classesFuture || []);
+    const classSel = document.getElementById("filter-class");
+    classSel.innerHTML += allClasses.map(c => `<option value="${SS_UI.esc(c)}">${SS_UI.classLabel(c)}</option>`).join("");
+
+    let teachers = (seed.teachers || []).slice();
+
+    function renderTeachers() {
+      const cls = document.getElementById("filter-class").value;
+      const q = document.getElementById("filter-subject").value.trim().toLowerCase();
+
+      const filtered = teachers.filter(t => {
+        if (String(t.status || "ACTIVE").toUpperCase() === "ARCHIVED") return false;
+        const tClasses = (t.classes || []).map(x => String(x).toUpperCase());
+        const classMatch = cls === "ALL" || tClasses.includes(cls);
+        const hay = [t.name, t.role, (t.subjects || []).join(" "), t.bio].join(" ").toLowerCase();
+        const textMatch = !q || hay.includes(q);
+        return classMatch && textMatch;
+      });
+
+      const grid = document.getElementById("teachers-grid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="sm:col-span-2 lg:col-span-3 p-8 rounded-2xl bg-[#0F1420] border border-slate-800 text-center text-sm text-slate-400">No faculty profiles match this filter yet.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(t => {
+        const initials = String(t.name || "T").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+        const avatar = SS_UI.isSafeExternalUrl(t.photo_url)
+          ? `<img src="${SS_UI.esc(t.photo_url)}" alt="${SS_UI.esc(t.name)}" class="w-12 h-12 rounded-xl object-cover border border-slate-700" />`
+          : `<div class="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 font-black flex items-center justify-center text-sm">${SS_UI.esc(initials)}</div>`;
+
+        const subjectBadges = (t.subjects || []).map(s =>
+          `<span class="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-[11px] text-slate-300">${SS_UI.esc(s)}</span>`
+        ).join("");
+
+        return `
+          <article class="tilt-card rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-3">
+            <div class="flex items-center gap-3">
+              ${avatar}
+              <div>
+                <h2 class="font-bold text-white text-base leading-tight">${SS_UI.esc(t.name)}</h2>
+                <div class="text-xs text-amber-400 font-semibold">${SS_UI.esc(t.role || "Faculty")}</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${subjectBadges}</div>
+            <div class="text-xs text-cyan-300">Classes: ${(t.classes || []).map(SS_UI.classLabel).join(", ") || "All"}</div>
+            <p class="text-xs text-slate-300 leading-relaxed">${SS_UI.esc(t.bio || "")}</p>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadLiveTeachers() {
+      try {
+        const res = await SS_UI.api({ action: "listTeachers" });
+        if (res && res.ok && Array.isArray(res.teachers) && res.teachers.length) {
+          teachers = res.teachers.map(t => ({
+            id: t.teacher_id || t.id,
+            name: t.name,
+            role: t.role,
+            photo_url: t.photo_url || "",
+            subjects: Array.isArray(t.subjects) ? t.subjects : String(t.subjects || "").split(",").map(s => s.trim()).filter(Boolean),
+            classes: Array.isArray(t.classes) ? t.classes : String(t.classes || "").split(",").map(s => s.trim()).filter(Boolean),
+            bio: t.bio || "",
+            status: t.status || "ACTIVE"
+          }));
+          renderTeachers();
+        }
+      } catch (_) {
+        // Silently keep seeded faculty when backend route is not yet deployed
+      }
+    }
+
+    renderTeachers();
+    loadLiveTeachers();
+  </script>
+</body>
+</html>
