@@ -1,72 +1,96 @@
 ﻿window.SS_CONFIG = {
   brand: {
     name: "S.S. Shikshalaya",
-    tagline: "Multi-Teacher Learning Portal",
+    tagline: "Strong basics today, confident results tomorrow",
     founder: "Saurav Jain",
     founderRole: "Founder",
     email: "s.s.shikshalaya@gmail.com",
-    whatsapp: "916003774875",
+    whatsapp: "917002263388",
     instagramHandle: "@s.s.shikshalaya",
     youtubeHandle: "@s.s.shikshalaya",
+    theme: "light",
     hideOfflineAddress: true,
     showEmailRecommendations: false
   },
 
-  // Keep your deployed Google Apps Script Web App URL here
   apiUrl: "https://script.google.com/macros/s/AKfycbxac8f9w_UgF7EQfm2D_QCZ6iaYKBfahyq180wG0Eodc8B46djB7Zg0o5t9lWzrWyku3w/exec",
 
-  // Seeded starter data (editable / replaceable from Sheet & Admin Portal)
+  // Replace with responder /viewform URLs (never /edit)
+  forms: {
+    registration: "https://docs.google.com/forms/d/1t6XkNqyYzPbMF4URPwKn15QrzODohXL-iHKTTR0C11I/viewform",
+    enquiry: "https://docs.google.com/forms/d/1rmdEFJYUaOR5z-CpHHVOgQnlA7VfHF5hi8q-EgPiU2Q/viewform",
+    monthlyPayment: "https://docs.google.com/forms/d/1N34JgEslZYPzNoFrgUlNJQJxM8MhTyI7FrjcCI9yea8/viewform"
+  },
+
   seed: {
-    classesActive: ["CLASS_5", "CLASS_6", "CLASS_7", "CLASS_8", "CLASS_9", "CLASS_10"],
-    classesFuture: ["CLASS_11", "CLASS_12", "COMPETITIVE"],
     videoModes: ["FREE_PUBLIC", "UNLISTED", "LIVE"],
     noteAccessPolicy: "PER_FILE_NO_FOLDER_BROWSE",
+
+    posters: [
+      {
+        badge: "Admissions Open",
+        title: "Strong basics today, confident results tomorrow",
+        desc: "Structured video lessons, isolated notes, and guided practice designed for clarity and consistency.",
+        ctaLabel: "Explore Courses",
+        ctaHref: "courses.html"
+      },
+      {
+        badge: "Free Preview",
+        title: "Learn First, Enroll With Confidence",
+        desc: "Watch free public sessions and submit your registration or guidance request via Google Forms.",
+        ctaLabel: "Register / Enquiry",
+        ctaHref: "register.html"
+      },
+      {
+        badge: "Free App",
+        title: "Install S.S. Shikshalaya on Android, Windows & iOS",
+        desc: "One-tap browser installation with zero app-store fees.",
+        ctaLabel: "Download App",
+        ctaHref: "#download-app"
+      }
+    ],
 
     teachers: [
       {
         id: "TCH_01",
         name: "Saurav Jain",
         role: "Founder & Faculty",
-        subjects: ["Foundations", "Problem Solving"],
-        classes: ["CLASS_8", "CLASS_9", "CLASS_10"],
-        bio: "Leads structured concept building, test design, and academic mentoring. Additional faculty profiles can be added anytime."
+        subjects: ["Foundations", "Concept Building"],
+        bio: "Leads structured academic delivery, practice design, and student mentorship. Additional faculty profiles can be added anytime."
       }
     ],
 
     courses: [
       {
-        id: "CRS_FOUND_CORE",
-        title: "Foundation & Board Readiness Track",
-        classLevel: "CLASS_9",
+        id: "CRS_CORE_01",
+        title: "Concept & Practice Foundation",
         subject: "General Academics",
-        mode: "Hybrid (Free Preview + Unlisted + Live)",
-        duration: "Ongoing",
-        startDate: "2027-01-10",
-        summary: "Structured concept videos, practice sheets, and moderated tests without locking the portal to a single textbook."
+        mode: "Free Preview + Unlisted + Live",
+        duration: "Flexible / Monthly",
+        summary: "Clear concept breakdowns, organized practice sheets, and periodic assessments."
       }
     ],
 
     notifications: [
       {
         id: "NTC_01",
-        title: "Portal v2 Rollout",
-        message: "Classes 5–10 hub, moderated feedback, and registration requests are now live.",
+        title: "Portal Update",
+        message: "Dedicated pages for courses, profiles, registration, and monthly payment logs are live.",
         audience: "ALL"
       },
       {
         id: "NTC_02",
-        title: "Free Demo Slots Open",
-        message: "Book a demo session to preview teaching style before enrolling in any batch.",
-        audience: "PARENTS_STUDENTS"
+        title: "Monthly Fee Confirmation",
+        message: "After completing monthly payment, submit your confirmation form so access stays active.",
+        audience: "STUDENTS_PARENTS"
       }
     ],
 
     sampleTest: {
       id: "TST_SAMPLE_01",
-      title: "Diagnostic Concept Check (Sample)",
-      classLevel: "CLASS_9",
+      title: "Concept Check (Sample)",
       durationMin: 20,
-      status: "DRAFT_SAMPLE"
+      status: "SAMPLE"
     },
 
     testimonials: [
@@ -86,12 +110,16 @@
 
   routes: {
     home: "index.html",
+    courses: "courses.html",
     teachers: "teachers.html",
+    lectures: "lectures.html",
+    notes: "notes.html",
+    tests: "tests.html",
+    profile: "profile.html",
+    register: "register.html",
+    legal: "legal.html",
     student: "student.html",
     parent: "parent.html",
-    tests: "tests.html",
-    notes: "notes.html",
-    lectures: "lectures.html",
     admin: "admin.html"
   }
 };

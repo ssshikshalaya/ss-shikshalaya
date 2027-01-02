@@ -1,0 +1,101 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Profile — S.S. Shikshalaya</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-slate-900 min-h-screen flex flex-col">
+  <div id="nav"></div>
+
+  <main class="max-w-4xl mx-auto px-4 py-10 flex-1 w-full space-y-6">
+    <section class="space-y-1.5">
+      <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Student Portal</span>
+      <h1 class="text-3xl font-black text-slate-950">Student Profile</h1>
+      <p class="text-sm text-slate-600">Enter your Student ID to view your enrolled courses, access status, and quick study links.</p>
+    </section>
+
+    <section class="rounded-2xl bg-slate-50 border border-slate-200 p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input id="prof-id" placeholder="Enter Student ID (e.g., SSS1001)" class="flex-1 px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-mono" />
+        <button type="button" onclick="loadProfile()" class="px-5 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-sm font-bold hover:bg-amber-400 transition">View Profile</button>
+      </div>
+      <div id="prof-msg" class="text-xs text-slate-500"></div>
+    </section>
+
+    <section id="prof-card" class="hidden rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+          <div id="p-name" class="text-xl font-bold text-slate-950"></div>
+          <div id="p-id" class="text-xs font-mono text-slate-500 mt-0.5"></div>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Active Profile</span>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-4 text-xs">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-slate-500">Class / Level</div>
+          <div id="p-class" class="font-bold text-slate-900 mt-1"></div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-slate-500">Primary Batch / Course</div>
+          <div id="p-batch" class="font-bold text-slate-900 font-mono mt-1"></div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-slate-500">Unlocked Courses</div>
+          <div id="p-entitled" class="font-bold text-slate-900 font-mono mt-1"></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2.5 pt-2">
+        <a href="lectures.html" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">Open Lectures</a>
+        <a href="notes.html" class="px-4 py-2 rounded-xl bg-slate-100 border border-slate-300 text-slate-900 text-xs font-bold hover:bg-slate-200 transition">Open Notes</a>
+        <a href="tests.html" class="px-4 py-2 rounded-xl bg-slate-100 border border-slate-300 text-slate-900 text-xs font-bold hover:bg-slate-200 transition">Open Tests</a>
+        <a href="register.html" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 transition">Monthly Payment Form</a>
+      </div>
+    </section>
+
+    <section class="rounded-2xl bg-slate-50 border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+      <div class="text-slate-600">New student or need help with your Student ID?</div>
+      <a href="register.html" class="font-bold text-amber-700 hover:underline">Open Registration &amp; Enquiry Forms &rarr;</a>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    document.getElementById("nav").innerHTML = SS_UI.nav("profile.html");
+    document.getElementById("footer").innerHTML = SS_UI.footer();
+
+    async function loadProfile() {
+      const id = document.getElementById("prof-id").value.trim().toUpperCase();
+      const msg = document.getElementById("prof-msg");
+      const card = document.getElementById("prof-card");
+      if (!id) { msg.textContent = "Please enter your Student ID."; return; }
+      msg.textContent = "Looking up profile...";
+      card.classList.add("hidden");
+
+      try {
+        const res = await SS_UI.api({ action: "getStudentProfile", student_id: id });
+        if (res && res.ok && res.student) {
+          const s = res.student;
+          document.getElementById("p-name").textContent = s.name || "Student";
+          document.getElementById("p-id").textContent = "ID: " + (s.student_id || id);
+          document.getElementById("p-class").textContent = s.class || s.primary_class || "General";
+          document.getElementById("p-batch").textContent = s.batch_id || "—";
+          document.getElementById("p-entitled").textContent = s.entitled_batches || s.allowed_batches || "—";
+          card.classList.remove("hidden");
+          msg.textContent = "";
+        } else {
+          msg.textContent = (res && res.error) || "Student ID not found. Submit the registration form or contact support.";
+        }
+      } catch (e) {
+        msg.textContent = "Could not load profile right now. Please try again later.";
+      }
+    }
+  </script>
+</body>
+</html>

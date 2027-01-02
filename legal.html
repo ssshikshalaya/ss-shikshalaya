@@ -1,0 +1,53 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Legal &amp; Policies — S.S. Shikshalaya</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-slate-900 min-h-screen flex flex-col">
+  <div id="nav"></div>
+
+  <main class="max-w-4xl mx-auto px-4 py-10 flex-1 w-full space-y-8">
+    <div class="space-y-1">
+      <h1 class="text-3xl font-black text-slate-950">Policies &amp; Terms</h1>
+      <p class="text-sm text-slate-600">Contact for policy queries: <span id="legal-email" class="font-semibold text-slate-900"></span></p>
+    </div>
+
+    <nav class="flex flex-wrap gap-2 text-xs font-bold">
+      <a href="#terms" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-900 hover:bg-slate-200">Terms &amp; Conditions</a>
+      <a href="#privacy" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-900 hover:bg-slate-200">Privacy Policy</a>
+      <a href="#refund" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-900 hover:bg-slate-200">Refund &amp; Renewal Policy</a>
+    </nav>
+
+    <section id="terms" class="rounded-2xl bg-slate-50 border border-slate-200 p-6 space-y-2 text-sm text-slate-700">
+      <h2 class="text-xl font-bold text-slate-950">Terms &amp; Conditions</h2>
+      <p>Course access is provided for individual student learning only. Recording, redistributing, or publicly sharing unlisted videos or study files is not permitted.</p>
+      <p>Study notes are shared as individual file links where applicable; unauthorized folder scraping or redistribution is prohibited.</p>
+    </section>
+
+    <section id="privacy" class="rounded-2xl bg-slate-50 border border-slate-200 p-6 space-y-2 text-sm text-slate-700">
+      <h2 class="text-xl font-bold text-slate-950">Privacy Policy</h2>
+      <p>Information submitted through registration, enquiry, feedback, or monthly payment forms is used solely for academic onboarding, support, verification, and communication.</p>
+      <p>Student and parent feedback submitted on the portal is reviewed before public display.</p>
+    </section>
+
+    <section id="refund" class="rounded-2xl bg-slate-50 border border-slate-200 p-6 space-y-2 text-sm text-slate-700">
+      <h2 class="text-xl font-bold text-slate-950">Refund &amp; Renewal Policy</h2>
+      <p>Monthly fee confirmations must be submitted after payment so batch access can be verified and maintained. Unless explicitly stated for a specific batch before enrollment, completed fees are non-refundable.</p>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const cfg = window.SS_CONFIG || {};
+    document.getElementById("nav").innerHTML = SS_UI.nav("legal.html");
+    document.getElementById("footer").innerHTML = SS_UI.footer();
+    document.getElementById("legal-email").textContent = (cfg.brand && cfg.brand.email) || "s.s.shikshalaya@gmail.com";
+  </script>
+</body>
+</html>

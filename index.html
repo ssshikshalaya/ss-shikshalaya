@@ -3,209 +3,138 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>S.S. Shikshalaya — Multi-Teacher Learning Portal</title>
+  <title>S.S. Shikshalaya — Strong basics today, confident results tomorrow</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     html { scroll-behavior: smooth; }
-    .bg-orb {
-      position: absolute;
-      border-radius: 9999px;
-      filter: blur(80px);
-      opacity: 0.22;
-      pointer-events: none;
-      animation: floatOrb 12s ease-in-out infinite alternate;
+    .lift-card {
+      transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
     }
-    @keyframes floatOrb {
-      0% { transform: translate(0px, 0px) scale(1); }
-      100% { transform: translate(18px, -16px) scale(1.06); }
-    }
-    .tilt-card {
-      transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
-      transform-style: preserve-3d;
-    }
-    .tilt-card:hover {
-      transform: translateY(-4px) rotateX(1.5deg) rotateY(-1.5deg);
-      border-color: rgba(245, 158, 11, 0.55);
-      box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.75);
+    .lift-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(245, 158, 11, 0.7);
+      box-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.18);
     }
   </style>
 </head>
-<body class="bg-[#07090F] text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+<body class="bg-white text-slate-900 min-h-screen flex flex-col overflow-x-hidden">
   <div id="nav"></div>
 
-  <main class="relative flex-1">
-    <div class="bg-orb w-72 h-72 bg-amber-500 -top-10 -left-16"></div>
-    <div class="bg-orb w-80 h-80 bg-cyan-500 top-64 -right-20" style="animation-delay: -5s;"></div>
-
-    <!-- HERO -->
-    <section class="relative max-w-7xl mx-auto px-4 pt-14 pb-12 grid lg:grid-cols-12 gap-8 items-center">
-      <div class="lg:col-span-7 space-y-5">
-        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold">
-          Classes 5–10 &middot; Multi-Subject &middot; Expanding Soon
-        </span>
-        <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-white leading-tight">
-          Structured Learning Across Subjects, Built for <span class="text-amber-400">Real Understanding</span>
-        </h1>
-        <p class="text-slate-300 text-base sm:text-lg max-w-2xl">
-          Learn from a growing team of dedicated educators through free preview lectures, guided live and unlisted classes, isolated study notes, and moderated assessments.
-        </p>
-        <div class="flex flex-wrap gap-3 pt-2">
-          <a href="#register-form" class="px-5 py-3 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm hover:bg-amber-400 transition">Student Registration</a>
-          <a href="#inquiry-form" class="px-5 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white font-semibold text-sm hover:bg-slate-800 transition">Book Free Demo</a>
-          <a href="lectures.html" class="px-5 py-3 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-200 font-semibold text-sm hover:bg-cyan-500/25 transition">Watch Free Lectures</a>
-        </div>
-      </div>
-
-      <div class="lg:col-span-5">
-        <div class="tilt-card rounded-3xl bg-[#0F1420]/90 border border-slate-800 p-6 space-y-4">
-          <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">Active &amp; Upcoming Tracks</div>
-          <div id="classes-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs font-semibold"></div>
-          <div class="pt-3 border-t border-slate-800 text-xs text-slate-400">
-            Future roadmap: Classes 11–12 &amp; Competitive Exams as new faculty join.
+  <main class="flex-1">
+    <!-- 1. POSTERS / ADVERTISEMENT SLIDER -->
+    <section class="bg-slate-50 border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 pt-8 pb-10">
+        <div class="relative rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-sm">
+          <div id="poster-slide" class="p-8 sm:p-12 min-h-[250px] flex flex-col justify-center gap-3">
+            <span id="poster-badge" class="w-fit px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold"></span>
+            <h1 id="poster-title" class="text-3xl sm:text-4xl font-black text-slate-950 max-w-3xl leading-tight"></h1>
+            <p id="poster-desc" class="text-sm sm:text-base text-slate-600 max-w-2xl"></p>
+            <div class="pt-2 flex flex-wrap gap-3">
+              <a id="poster-cta" href="courses.html" class="px-5 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400 transition">Explore Courses</a>
+              <a href="register.html" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">Register / Enquiry</a>
+            </div>
+          </div>
+          <div class="absolute bottom-4 right-5 flex items-center gap-2">
+            <button type="button" aria-label="Previous slide" onclick="movePoster(-1)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs text-slate-800">&larr;</button>
+            <button type="button" aria-label="Next slide" onclick="movePoster(1)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs text-slate-800">&rarr;</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3-STEP ENROLLMENT -->
-    <section class="max-w-7xl mx-auto px-4 py-10">
-      <div class="text-center mb-6">
-        <h2 class="text-2xl font-bold text-white">How Enrollment Works</h2>
-        <p class="text-sm text-slate-400">Simple 3-step onboarding for students and parents.</p>
+    <!-- 2. GENERALISED INTRO + COURSES FIRST -->
+    <section class="max-w-7xl mx-auto px-4 py-12 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="max-w-2xl space-y-1.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Academic Programs</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-950">Courses &amp; Key Highlights</h2>
+          <p class="text-sm text-slate-600">Structured lessons, organized practice sheets, and guided evaluation built to help students strengthen fundamentals and perform with confidence.</p>
+        </div>
+        <a href="courses.html" class="text-xs font-bold text-amber-700 hover:underline shrink-0">View All Courses &rarr;</a>
       </div>
-      <div class="grid md:grid-cols-3 gap-5">
-        <div class="tilt-card rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-2">
-          <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 font-black flex items-center justify-center text-sm">1</div>
-          <h3 class="font-bold text-white">Watch Free Demo</h3>
-          <p class="text-xs text-slate-400">Explore free public videos or request a demo slot to see teaching style first.</p>
-        </div>
-        <div class="tilt-card rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-2">
-          <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 font-black flex items-center justify-center text-sm">2</div>
-          <h3 class="font-bold text-white">Register &amp; Pay via UPI</h3>
-          <p class="text-xs text-slate-400">Submit the registration form below and confirm your UPI transaction ID.</p>
-        </div>
-        <div class="tilt-card rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-2">
-          <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 font-black flex items-center justify-center text-sm">3</div>
-          <h3 class="font-bold text-white">Get Student ID &amp; Access</h3>
-          <p class="text-xs text-slate-400">Receive your Student ID to unlock batch videos, isolated notes, and tests.</p>
+      <div id="courses-preview" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- 3. MULTIPAGE QUICK REDIRECTS -->
+    <section class="bg-slate-50 border-y border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 py-10">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <a href="lectures.html" class="lift-card rounded-2xl bg-white border border-slate-200 p-5 block space-y-1">
+            <div class="text-[11px] font-bold text-indigo-600 uppercase">Video Library</div>
+            <div class="font-bold text-slate-900 text-sm">Lectures &amp; Live</div>
+            <p class="text-xs text-slate-500">Free previews and batch videos.</p>
+          </a>
+          <a href="notes.html" class="lift-card rounded-2xl bg-white border border-slate-200 p-5 block space-y-1">
+            <div class="text-[11px] font-bold text-amber-600 uppercase">Study Material</div>
+            <div class="font-bold text-slate-900 text-sm">Notes &amp; Sheets</div>
+            <p class="text-xs text-slate-500">Individual file links only.</p>
+          </a>
+          <a href="tests.html" class="lift-card rounded-2xl bg-white border border-slate-200 p-5 block space-y-1">
+            <div class="text-[11px] font-bold text-emerald-600 uppercase">Practice</div>
+            <div class="font-bold text-slate-900 text-sm">Tests &amp; DPPs</div>
+            <p class="text-xs text-slate-500">Check progress &amp; feedback.</p>
+          </a>
+          <a href="teachers.html" class="lift-card rounded-2xl bg-white border border-slate-200 p-5 block space-y-1">
+            <div class="text-[11px] font-bold text-rose-600 uppercase">Faculty</div>
+            <div class="font-bold text-slate-900 text-sm">Our Teachers</div>
+            <p class="text-xs text-slate-500">Meet the educators.</p>
+          </a>
+          <a href="profile.html" class="lift-card rounded-2xl bg-white border border-slate-200 p-5 block space-y-1">
+            <div class="text-[11px] font-bold text-sky-600 uppercase">Portal</div>
+            <div class="font-bold text-slate-900 text-sm">Student Profile</div>
+            <p class="text-xs text-slate-500">ID, batches &amp; access status.</p>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- SAMPLE COURSE, NOTICES & TEST -->
-    <section class="max-w-7xl mx-auto px-4 py-10 grid lg:grid-cols-3 gap-6">
-      <div class="tilt-card rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-3">
-        <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Sample Course</div>
-        <div id="sample-course" class="space-y-2 text-sm"></div>
-      </div>
-      <div class="tilt-card rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-3">
-        <div class="text-xs font-bold uppercase tracking-wider text-cyan-300">Latest Notices</div>
-        <div id="sample-notices" class="space-y-2.5 text-xs"></div>
-      </div>
-      <div class="tilt-card rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-3">
-        <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Sample Assessment</div>
-        <div id="sample-test" class="space-y-2 text-sm"></div>
-        <a href="tests.html" class="inline-block mt-1 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 transition">Open Tests Portal</a>
-      </div>
-    </section>
-
-    <!-- TEACHERS PREVIEW -->
-    <section class="max-w-7xl mx-auto px-4 py-10 space-y-5">
-      <div class="flex flex-wrap items-end justify-between gap-3">
+    <!-- 4. SLIDING TESTIMONIALS CAROUSEL -->
+    <section class="max-w-7xl mx-auto px-4 py-12 space-y-5">
+      <div class="flex items-center justify-between gap-4">
         <div>
-          <h2 class="text-2xl font-bold text-white">Our Educators</h2>
-          <p class="text-sm text-slate-400">A growing multi-teacher faculty built for quality and consistency.</p>
+          <h2 class="text-2xl font-bold text-slate-950">Student &amp; Parent Feedback</h2>
+          <p class="text-sm text-slate-600">Verified reviews from our learning community.</p>
         </div>
-        <a href="teachers.html" class="text-xs font-bold text-amber-400 hover:underline">View Full Faculty &rarr;</a>
+        <div class="flex gap-2">
+          <button type="button" aria-label="Previous testimonials" onclick="moveTesti(-1)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs text-slate-800">&larr;</button>
+          <button type="button" aria-label="Next testimonials" onclick="moveTesti(1)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs text-slate-800">&rarr;</button>
+        </div>
       </div>
-      <div id="teachers-preview" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      <div id="testi-slider" class="grid md:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- TESTIMONIALS + SUBMISSION -->
-    <section id="testimonials" class="max-w-7xl mx-auto px-4 py-10 space-y-6">
+    <!-- 5. REGISTRATION, ENQUIRY & MONTHLY PAYMENT (BELOW) -->
+    <section class="max-w-7xl mx-auto px-4 py-6">
+      <div class="rounded-3xl bg-slate-900 text-white p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-2xl">
+          <h2 class="text-2xl font-bold">Registration, Support &amp; Monthly Fees</h2>
+          <p class="text-sm text-slate-300">Submit your registration, guidance request, or monthly fee confirmation cleanly through Google Forms. Enter any class you need directly inside the form.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href="register.html" class="px-5 py-3 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400 transition">Open Registration &amp; Forms</a>
+          <a href="legal.html#terms" class="px-5 py-3 rounded-xl bg-white/10 border border-white/20 text-white text-xs font-bold hover:bg-white/20 transition">Terms &amp; Policies</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FREE APP DOWNLOAD (ANDROID / WINDOWS / IOS) -->
+    <section id="download-app" class="max-w-7xl mx-auto px-4 py-12 space-y-5">
       <div>
-        <h2 class="text-2xl font-bold text-white">Student &amp; Parent Testimonials</h2>
-        <p class="text-sm text-slate-400">Verified feedback appears here after review by the institute owner.</p>
+        <h2 class="text-2xl font-bold text-slate-950">Download the App (Free)</h2>
+        <p class="text-sm text-slate-600">Install S.S. Shikshalaya directly from your browser with zero app-store fees.</p>
       </div>
-      <div id="testimonials-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-
-      <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-3">
-        <h3 class="font-bold text-white text-base">Share Your Feedback</h3>
-        <div class="grid sm:grid-cols-3 gap-3">
-          <input id="fb-name" placeholder="Student / Parent Name" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
-          <input id="fb-class" placeholder="Class / Batch (optional)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
-          <select id="fb-rating" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs">
-            <option value="5">5 Stars</option>
-            <option value="4">4 Stars</option>
-            <option value="3">3 Stars</option>
-          </select>
+      <div class="grid md:grid-cols-3 gap-4 text-xs">
+        <div class="lift-card rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-2">
+          <div class="font-bold text-emerald-700 text-sm">Android</div>
+          <p class="text-slate-600">Open this site in <strong>Chrome</strong> &rarr; tap the <strong>&#8942;</strong> menu &rarr; tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
         </div>
-        <textarea id="fb-quote" rows="2" placeholder="Write your experience..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs"></textarea>
-        <div class="flex flex-wrap items-center gap-3">
-          <button type="button" onclick="submitTestimonial()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Submit for Verification</button>
-          <span id="fb-status" class="text-xs text-slate-400"></span>
+        <div class="lift-card rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-2">
+          <div class="font-bold text-indigo-700 text-sm">Windows</div>
+          <p class="text-slate-600">Open this site in <strong>Chrome or Edge</strong> &rarr; click the <strong>Install icon</strong> in the address bar to pin it as a desktop app.</p>
         </div>
-      </div>
-    </section>
-
-    <!-- REGISTRATION + FREE DEMO + CLEAN UPI -->
-    <section class="max-w-7xl mx-auto px-4 py-10 grid lg:grid-cols-2 gap-6">
-      <div id="register-form" class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 space-y-3">
-        <h2 class="text-xl font-bold text-white">Student Registration Form</h2>
-        <p class="text-xs text-slate-400">Submit details to request enrollment and receive your Student ID.</p>
-        <div class="grid sm:grid-cols-2 gap-2.5">
-          <input id="reg-name" placeholder="Student Full Name" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
-          <select id="reg-class" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs"></select>
-          <input id="reg-phone" placeholder="Parent WhatsApp / Phone" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
-          <input id="reg-email" placeholder="Email (optional)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
-          <input id="reg-subject" placeholder="Preferred Subject(s)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
-          <input id="reg-upi" placeholder="UPI Transaction ID (if already paid)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <button type="button" onclick="submitRegistration()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Submit Registration</button>
-          <span id="reg-status" class="text-xs text-slate-400"></span>
-        </div>
-      </div>
-
-      <div class="space-y-6">
-        <div id="inquiry-form" class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 space-y-3">
-          <h2 class="text-xl font-bold text-white">Free Demo / Inquiry</h2>
-          <div class="grid sm:grid-cols-2 gap-2.5">
-            <input id="inq-name" placeholder="Your Name" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
-            <input id="inq-phone" placeholder="WhatsApp / Phone" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
-            <select id="inq-class" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs"></select>
-            <input id="inq-subject" placeholder="Subject / Query" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
-          </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <button type="button" onclick="submitInquiry()" class="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 text-xs font-bold">Request Demo</button>
-            <span id="inq-status" class="text-xs text-slate-400"></span>
-          </div>
-        </div>
-
-        <div id="upi-payment" class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 space-y-2">
-          <h3 class="font-bold text-white text-base">UPI Payment</h3>
-          <p class="text-xs text-slate-400">Use UPI only for course fees. After payment, enter your Transaction ID in the registration form or confirm on WhatsApp.</p>
-          <div class="flex flex-wrap items-center gap-3 pt-1">
-            <a id="upi-wa-btn" href="#" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 transition">Confirm Payment on WhatsApp</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TEACH WITH US -->
-    <section id="teach-with-us" class="max-w-7xl mx-auto px-4 py-8">
-      <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-6 space-y-3">
-        <h2 class="text-lg font-bold text-white">Teach With Us</h2>
-        <p class="text-xs text-slate-400">Educators interested in joining for Classes 5–12 or competitive exams can share their details below.</p>
-        <div class="grid sm:grid-cols-4 gap-2.5">
-          <input id="tw-name" placeholder="Full Name" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
-          <input id="tw-subjects" placeholder="Subject(s)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
-          <input id="tw-phone" placeholder="Phone / WhatsApp" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
-          <input id="tw-demo" placeholder="Demo Video Link (YouTube/Drive)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs" />
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <button type="button" onclick="submitTeacherApp()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-950 text-xs font-bold">Submit Faculty Application</button>
-          <span id="tw-status" class="text-xs text-slate-400"></span>
+        <div class="lift-card rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-2">
+          <div class="font-bold text-amber-700 text-sm">iPhone / iPad (iOS)</div>
+          <p class="text-slate-600">Open this site in <strong>Safari</strong> &rarr; tap the <strong>Share</strong> icon &rarr; tap <strong>Add to Home Screen</strong>.</p>
         </div>
       </div>
     </section>
@@ -221,123 +150,77 @@
     document.getElementById("nav").innerHTML = SS_UI.nav("index.html");
     document.getElementById("footer").innerHTML = SS_UI.footer();
 
-    const wa = String((cfg.brand && cfg.brand.whatsapp) || "").replace(/\D/g, "");
-    document.getElementById("upi-wa-btn").href = wa
-      ? `https://wa.me/${wa}?text=${encodeURIComponent("Hi, I completed a UPI payment for S.S. Shikshalaya. Sharing my transaction ID:")}`
-      : "#";
-
-    const activeClasses = seed.classesActive || ["CLASS_5", "CLASS_6", "CLASS_7", "CLASS_8", "CLASS_9", "CLASS_10"];
-    document.getElementById("classes-grid").innerHTML = activeClasses.map(c =>
-      `<div class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-center text-slate-200">${SS_UI.classLabel(c)}</div>`
-    ).join("");
-
-    const classOpts = activeClasses.map(c => `<option value="${SS_UI.esc(c)}">${SS_UI.classLabel(c)}</option>`).join("");
-    document.getElementById("reg-class").innerHTML = classOpts;
-    document.getElementById("inq-class").innerHTML = classOpts;
-
-    // Sample course, notices, test
-    const sc = (seed.courses || [])[0];
-    if (sc) {
-      document.getElementById("sample-course").innerHTML = `
-        <div class="font-bold text-white">${SS_UI.esc(sc.title)}</div>
-        <div class="text-xs text-amber-300">${SS_UI.classLabel(sc.classLevel)} &middot; ${SS_UI.esc(sc.subject)}</div>
-        <p class="text-xs text-slate-400">${SS_UI.esc(sc.summary)}</p>
-        <div class="text-[11px] text-slate-500">Mode: ${SS_UI.esc(sc.mode)}</div>`;
-    }
-
-    document.getElementById("sample-notices").innerHTML = (seed.notifications || []).map(n => `
-      <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
-        <div class="font-semibold text-white">${SS_UI.esc(n.title)}</div>
-        <div class="text-slate-400 mt-0.5">${SS_UI.esc(n.message)}</div>
-      </div>`).join("");
-
-    const st = seed.sampleTest;
-    if (st) {
-      document.getElementById("sample-test").innerHTML = `
-        <div class="font-bold text-white">${SS_UI.esc(st.title)}</div>
-        <div class="text-xs text-slate-400">${SS_UI.classLabel(st.classLevel)} &middot; ${SS_UI.esc(st.durationMin)} min</div>`;
-    }
-
-    // Teachers preview
-    document.getElementById("teachers-preview").innerHTML = (seed.teachers || []).map(t => `
-      <div class="tilt-card rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-2">
-        <div class="font-bold text-white text-base">${SS_UI.esc(t.name)}</div>
-        <div class="text-xs text-amber-400 font-semibold">${SS_UI.esc(t.role)}</div>
-        <div class="text-xs text-slate-400">Classes: ${(t.classes || []).map(SS_UI.classLabel).join(", ")}</div>
-        <p class="text-xs text-slate-300">${SS_UI.esc(t.bio)}</p>
-      </div>`).join("");
-
-    // Approved testimonials
-    document.getElementById("testimonials-grid").innerHTML = (seed.testimonials || [])
-      .filter(x => x.status === "APPROVED")
-      .map(t => `
-        <div class="tilt-card rounded-2xl bg-[#0F1420] border border-slate-800 p-4 space-y-2">
-          <p class="text-xs text-slate-300">&ldquo;${SS_UI.esc(t.quote)}&rdquo;</p>
-          <div class="text-xs font-bold text-amber-400">&mdash; ${SS_UI.esc(t.name)}</div>
-        </div>`).join("");
-
-    async function postLead(action, payload, statusId, okMsg) {
-      const el = document.getElementById(statusId);
-      el.textContent = "Submitting...";
-      try {
-        const res = await SS_UI.api(Object.assign({ action }, payload));
-        el.textContent = (res && res.ok) ? okMsg : ((res && res.error) || "Saved locally pending backend route.");
-        el.className = (res && res.ok) ? "text-xs text-emerald-400" : "text-xs text-amber-300";
-      } catch (e) {
-        el.textContent = "Could not reach API right now. Please try again later.";
-        el.className = "text-xs text-rose-400";
+    // Posters / Ad slider
+    const posters = (seed.posters && seed.posters.length) ? seed.posters : [
+      {
+        badge: "Admissions Open",
+        title: "Strong basics today, confident results tomorrow",
+        desc: "Structured video lessons, organized study notes, and guided practice.",
+        ctaLabel: "Explore Courses",
+        ctaHref: "courses.html"
       }
+    ];
+    let posterIdx = 0;
+    function renderPoster() {
+      const p = posters[posterIdx];
+      document.getElementById("poster-badge").textContent = p.badge || "";
+      document.getElementById("poster-title").textContent = p.title || "";
+      document.getElementById("poster-desc").textContent = p.desc || "";
+      const cta = document.getElementById("poster-cta");
+      cta.textContent = p.ctaLabel || "Explore";
+      cta.href = p.ctaHref || "courses.html";
     }
+    function movePoster(step) {
+      posterIdx = (posterIdx + step + posters.length) % posters.length;
+      renderPoster();
+    }
+    renderPoster();
+    setInterval(() => movePoster(1), 6000);
 
-    function submitTestimonial() {
-      postLead("submitTestimonial", {
-        testimonial: {
-          name: document.getElementById("fb-name").value.trim(),
-          class_label: document.getElementById("fb-class").value.trim(),
-          rating: Number(document.getElementById("fb-rating").value || 5),
-          quote: document.getElementById("fb-quote").value.trim(),
-          status: "PENDING"
-        }
-      }, "fb-status", "Submitted! It will appear after owner verification.");
-    }
+    // Courses preview
+    const courses = (seed.courses && seed.courses.length) ? seed.courses : [
+      {
+        title: "Concept & Practice Foundation",
+        subject: "General Academics",
+        mode: "Free Preview + Unlisted + Live",
+        summary: "Clear concept breakdowns, organized practice sheets, and periodic assessments."
+      }
+    ];
+    document.getElementById("courses-preview").innerHTML = courses.slice(0, 3).map(c => `
+      <article class="lift-card rounded-2xl bg-white border border-slate-200 p-5 space-y-2 shadow-sm">
+        <div class="text-xs text-amber-700 font-bold">${SS_UI.esc(c.subject || "Course")}</div>
+        <h3 class="font-bold text-slate-900 text-base">${SS_UI.esc(c.title)}</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">${SS_UI.esc(c.summary || "")}</p>
+        <div class="text-[11px] text-slate-500 pt-1">${SS_UI.esc(c.mode || "")}</div>
+        <a href="courses.html" class="inline-block pt-1 text-xs font-bold text-indigo-700 hover:underline">View Details &rarr;</a>
+      </article>
+    `).join("");
 
-    function submitRegistration() {
-      postLead("submitRegistration", {
-        registration: {
-          name: document.getElementById("reg-name").value.trim(),
-          class: document.getElementById("reg-class").value,
-          phone: document.getElementById("reg-phone").value.trim(),
-          email: document.getElementById("reg-email").value.trim(),
-          subjects: document.getElementById("reg-subject").value.trim(),
-          upi_ref: document.getElementById("reg-upi").value.trim(),
-          status: "PENDING"
-        }
-      }, "reg-status", "Registration received! You will get your Student ID after verification.");
+    // Sliding testimonials carousel (3 cards at a time)
+    const testis = (seed.testimonials || []).filter(t => t.status === "APPROVED");
+    let testiIdx = 0;
+    function renderTestis() {
+      const wrap = document.getElementById("testi-slider");
+      if (!testis.length) return;
+      const cards = [];
+      for (let i = 0; i < Math.min(3, testis.length); i++) {
+        const t = testis[(testiIdx + i) % testis.length];
+        cards.push(`
+          <div class="lift-card rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-2.5">
+            <p class="text-xs text-slate-700 leading-relaxed">&ldquo;${SS_UI.esc(t.quote)}&rdquo;</p>
+            <div class="text-xs font-bold text-slate-900">&mdash; ${SS_UI.esc(t.name)}</div>
+          </div>
+        `);
+      }
+      wrap.innerHTML = cards.join("");
     }
-
-    function submitInquiry() {
-      postLead("submitInquiry", {
-        inquiry: {
-          name: document.getElementById("inq-name").value.trim(),
-          phone: document.getElementById("inq-phone").value.trim(),
-          class: document.getElementById("inq-class").value,
-          query: document.getElementById("inq-subject").value.trim(),
-          status: "NEW"
-        }
-      }, "inq-status", "Demo request received! We will contact you soon.");
+    function moveTesti(step) {
+      if (!testis.length) return;
+      testiIdx = (testiIdx + step + testis.length) % testis.length;
+      renderTestis();
     }
-
-    function submitTeacherApp() {
-      postLead("submitTeacherApplication", {
-        application: {
-          name: document.getElementById("tw-name").value.trim(),
-          subjects: document.getElementById("tw-subjects").value.trim(),
-          phone: document.getElementById("tw-phone").value.trim(),
-          demo_url: document.getElementById("tw-demo").value.trim(),
-          status: "NEW"
-        }
-      }, "tw-status", "Application received! Thank you for reaching out.");
-    }
+    renderTestis();
+    setInterval(() => moveTesti(1), 5000);
   </script>
 </body>
 </html>

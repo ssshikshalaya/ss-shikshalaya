@@ -3,103 +3,96 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Admin Command Center v2 — S.S. Shikshalaya</title>
+  <title>Admin Command Center — S.S. Shikshalaya</title>
   <meta name="robots" content="noindex,nofollow" />
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-[#07090F] text-slate-100 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
   <div id="nav"></div>
 
   <main class="max-w-7xl mx-auto px-4 py-8 flex-1 w-full space-y-6">
     <!-- GATE -->
-    <section id="adm-gate" class="max-w-md mx-auto rounded-2xl bg-[#0F1420] border border-slate-800 p-6 space-y-4">
-      <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Restricted Access</div>
-      <h1 class="text-2xl font-bold text-white">Admin Command Center</h1>
-      <p class="text-xs text-slate-400">Sign in with your <span class="font-mono text-amber-300">OWNER</span> or <span class="font-mono text-cyan-300">MANAGER</span> passcode configured in Apps Script Properties.</p>
-      <select id="adm-role-hint" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs">
+    <section id="adm-gate" class="max-w-md mx-auto rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+      <div class="text-xs font-bold uppercase tracking-wider text-amber-600">Restricted Access</div>
+      <h1 class="text-2xl font-black text-slate-950">Admin / Owner Portal</h1>
+      <p class="text-xs text-slate-600">Sign in with your <span class="font-mono font-bold">OWNER</span> or <span class="font-mono font-bold">MANAGER</span> passcode set in Apps Script Properties.</p>
+      <select id="adm-role-hint" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs">
         <option value="OWNER">Owner (Full Access)</option>
-        <option value="MANAGER">Manager (Content &amp; Uploads Only)</option>
+        <option value="MANAGER">Manager (Content Only)</option>
       </select>
-      <input id="adm-pass" type="password" placeholder="Passcode" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+      <input id="adm-pass" type="password" placeholder="Passcode" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-sm" />
       <button type="button" onclick="unlockAdmin()" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm hover:bg-amber-400 transition">Unlock Console</button>
-      <div id="adm-err" class="text-xs text-rose-400"></div>
+      <div id="adm-err" class="text-xs text-rose-600"></div>
     </section>
 
     <!-- PANEL -->
     <section id="adm-panel" class="hidden space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#0F1420] border border-slate-800 p-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
         <div>
           <div class="flex items-center gap-2">
-            <span class="text-sm font-bold text-emerald-400">Console Unlocked</span>
-            <span id="adm-role-badge" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[11px] font-mono font-bold">OWNER</span>
+            <span class="text-sm font-bold text-emerald-700">Console Unlocked</span>
+            <span id="adm-role-badge" class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-mono font-bold">OWNER</span>
           </div>
-          <div id="adm-status" class="text-xs text-slate-400 font-mono mt-0.5">Ready</div>
+          <div id="adm-status" class="text-xs text-slate-500 font-mono mt-0.5">Ready</div>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="syncDrive()" class="px-3.5 py-2 rounded-xl bg-cyan-500 text-slate-950 text-xs font-bold">Sync Drive Notes</button>
-          <button type="button" onclick="refreshAll()" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Refresh All</button>
-          <button type="button" onclick="lockAdmin()" class="px-3.5 py-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-200 text-xs font-bold">Lock</button>
+          <button type="button" onclick="syncDrive()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Sync Drive Notes</button>
+          <button type="button" onclick="refreshAll()" class="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-300 text-slate-900 text-xs font-bold">Refresh All</button>
+          <button type="button" onclick="lockAdmin()" class="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">Lock</button>
         </div>
       </div>
 
       <!-- TABS -->
       <div class="flex flex-wrap gap-2 text-xs font-bold">
         <button type="button" onclick="showTab('courses')" id="tab-courses" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950">Courses &amp; Lectures</button>
-        <button type="button" onclick="showTab('teachers')" id="tab-teachers" class="px-3.5 py-2 rounded-xl bg-slate-900 text-slate-300">Teachers</button>
-        <button type="button" onclick="showTab('students')" id="tab-students" data-owner-only class="px-3.5 py-2 rounded-xl bg-slate-900 text-slate-300">Students &amp; Access</button>
-        <button type="button" onclick="showTab('notices')" id="tab-notices" class="px-3.5 py-2 rounded-xl bg-slate-900 text-slate-300">Notices &amp; Updates</button>
-        <button type="button" onclick="showTab('tests')" id="tab-tests" class="px-3.5 py-2 rounded-xl bg-slate-900 text-slate-300">Tests &amp; Grading</button>
-        <button type="button" onclick="showTab('community')" id="tab-community" data-owner-only class="px-3.5 py-2 rounded-xl bg-slate-900 text-slate-300">Testimonials &amp; Leads</button>
+        <button type="button" onclick="showTab('teachers')" id="tab-teachers" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-700">Teachers</button>
+        <button type="button" onclick="showTab('students')" id="tab-students" data-owner-only class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-700">Students &amp; Access</button>
+        <button type="button" onclick="showTab('notices')" id="tab-notices" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-700">Notices</button>
+        <button type="button" onclick="showTab('community')" id="tab-community" data-owner-only class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-700">Testimonials</button>
       </div>
 
       <!-- 1. COURSES & LECTURES -->
       <div id="pane-courses" class="grid lg:grid-cols-2 gap-6">
-        <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-3">
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="font-bold text-white">Course / Batch (Add or Edit)</h2>
-            <button type="button" onclick="clearCourseForm()" class="text-[11px] text-amber-400 hover:underline">New Record</button>
+            <h2 class="font-bold text-slate-950">Course (Add or Edit)</h2>
+            <button type="button" onclick="clearCourseForm()" class="text-[11px] font-bold text-amber-700 hover:underline">New</button>
           </div>
           <div class="grid sm:grid-cols-2 gap-2">
-            <input id="crs-id" placeholder="course_id (CRS_C9_SCI)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono" />
-            <input id="crs-title" placeholder="Course / Batch Title" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs" />
-            <select id="crs-class" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs"></select>
-            <input id="crs-subject" placeholder="Subject (e.g., Science, English)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs" />
-            <input id="crs-duration" placeholder="Duration / Schedule" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs" />
-            <input id="crs-start" type="date" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs" />
+            <input id="crs-id" placeholder="id (CRS_CORE_01)" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs font-mono" />
+            <input id="crs-title" placeholder="Course Title" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs" />
+            <input id="crs-subject" placeholder="Subject" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs" />
+            <input id="crs-duration" placeholder="Duration / Mode" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs" />
           </div>
-          <input id="crs-thumb" placeholder="Thumbnail URL (optional)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs" />
-          <textarea id="crs-desc" rows="2" placeholder="Course description..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs"></textarea>
+          <textarea id="crs-desc" rows="2" placeholder="Description..." class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs"></textarea>
           <div class="flex gap-2">
             <button type="button" onclick="saveCourse()" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold">Save Course</button>
-            <button type="button" onclick="toggleArchive('course', document.getElementById('crs-id').value.trim())" class="px-3 py-2 rounded-lg bg-slate-800 text-slate-200 text-xs">Archive / Restore</button>
+            <button type="button" onclick="toggleArchive('course', document.getElementById('crs-id').value.trim())" class="px-3 py-2 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 text-xs">Archive / Restore</button>
           </div>
           <div id="courses-list" class="pt-2 space-y-2 text-xs"></div>
         </div>
 
-        <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-3">
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="font-bold text-white">Lecture (Add or Edit After Upload)</h2>
-            <button type="button" onclick="clearLectureForm()" class="text-[11px] text-cyan-300 hover:underline">New Lecture</button>
+            <h2 class="font-bold text-slate-950">Lecture (Add or Edit)</h2>
+            <button type="button" onclick="clearLectureForm()" class="text-[11px] font-bold text-indigo-700 hover:underline">New</button>
           </div>
           <div class="grid sm:grid-cols-2 gap-2">
-            <input id="lec-id" placeholder="lecture_id (auto if blank)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono" />
-            <select id="lec-course" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs"></select>
-            <select id="lec-teacher" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs"></select>
-            <select id="lec-class" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs"></select>
-            <select id="lec-mode" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs">
+            <input id="lec-id" placeholder="id (auto if blank)" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs font-mono" />
+            <select id="lec-mode" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs">
               <option value="FREE_PUBLIC">FREE_PUBLIC</option>
               <option value="UNLISTED">UNLISTED</option>
               <option value="LIVE">LIVE</option>
             </select>
-            <input id="lec-duration" placeholder="Duration (e.g., 45 min)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs" />
+            <input id="lec-subject" placeholder="Subject" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs" />
+            <input id="lec-duration" placeholder="Duration (e.g., 40 min)" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs" />
           </div>
-          <input id="lec-title" placeholder="Lecture Title" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs" />
-          <input id="lec-url" placeholder="YouTube Public / Unlisted / Live URL" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs" />
-          <input id="lec-thumb" placeholder="Thumbnail URL (optional)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs" />
-          <textarea id="lec-desc" rows="2" placeholder="Description..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs"></textarea>
+          <input id="lec-title" placeholder="Lecture Title" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs" />
+          <input id="lec-url" placeholder="YouTube Public / Unlisted / Live URL" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs" />
+          <textarea id="lec-desc" rows="2" placeholder="Description..." class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs"></textarea>
           <div class="flex gap-2">
-            <button type="button" onclick="saveLecture()" class="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 text-xs font-bold">Save Lecture</button>
-            <button type="button" onclick="toggleArchive('lecture', document.getElementById('lec-id').value.trim())" class="px-3 py-2 rounded-lg bg-slate-800 text-slate-200 text-xs">Archive / Restore</button>
+            <button type="button" onclick="saveLecture()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">Save Lecture</button>
+            <button type="button" onclick="toggleArchive('lecture', document.getElementById('lec-id').value.trim())" class="px-3 py-2 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 text-xs">Archive / Restore</button>
           </div>
           <div id="lectures-list" class="pt-2 space-y-2 text-xs"></div>
         </div>
@@ -107,85 +100,55 @@
 
       <!-- 2. TEACHERS -->
       <div id="pane-teachers" class="hidden grid lg:grid-cols-2 gap-6">
-        <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-3">
-          <h2 class="font-bold text-white">Add / Edit Teacher</h2>
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
+          <h2 class="font-bold text-slate-950">Add / Edit Teacher</h2>
           <div class="grid sm:grid-cols-2 gap-2">
-            <input id="tch-id" placeholder="teacher_id (TCH_02)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono" />
-            <input id="tch-name" placeholder="Full Name" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs" />
-            <input id="tch-role" placeholder="Role (e.g., Science Faculty)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs" />
-            <input id="tch-subjects" placeholder="Subjects (comma-sep)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs" />
-            <input id="tch-classes" placeholder="Classes (CLASS_8,CLASS_9)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono" />
-            <input id="tch-photo" placeholder="Photo URL (optional)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs" />
+            <input id="tch-id" placeholder="teacher_id (TCH_02)" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs font-mono" />
+            <input id="tch-name" placeholder="Full Name" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs" />
+            <input id="tch-role" placeholder="Role" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs" />
+            <input id="tch-subjects" placeholder="Subjects (comma-sep)" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs" />
           </div>
-          <textarea id="tch-bio" rows="3" placeholder="Short bio..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs"></textarea>
+          <textarea id="tch-bio" rows="3" placeholder="Short bio..." class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs"></textarea>
           <button type="button" onclick="saveTeacher()" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold">Save Teacher</button>
         </div>
-        <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-3">
-          <h2 class="font-bold text-white">Existing Faculty (Click Edit)</h2>
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
+          <h2 class="font-bold text-slate-950">Existing Faculty</h2>
           <div id="teachers-list" class="space-y-2 text-xs"></div>
         </div>
       </div>
 
       <!-- 3. STUDENTS & ACCESS (OWNER ONLY) -->
-      <div id="pane-students" data-owner-only class="hidden rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-4">
-        <h2 class="font-bold text-white">Students &amp; Cross-Course Access</h2>
+      <div id="pane-students" data-owner-only class="hidden rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-4">
+        <h2 class="font-bold text-slate-950">Students &amp; Access</h2>
         <div class="grid sm:grid-cols-5 gap-2">
-          <input id="st-id" placeholder="student_id (SSS1001)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono" />
-          <input id="st-name" placeholder="Student Name" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs" />
-          <select id="st-class" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs"></select>
-          <input id="st-batch" placeholder="Primary batch/course ID" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono" />
-          <input id="st-entitled" placeholder="Unlocked IDs (comma-sep)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono" />
+          <input id="st-id" placeholder="student_id (SSS1001)" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs font-mono" />
+          <input id="st-name" placeholder="Student Name" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs" />
+          <input id="st-class" placeholder="Class / Level" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs" />
+          <input id="st-batch" placeholder="Primary batch ID" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs font-mono" />
+          <input id="st-entitled" placeholder="Unlocked IDs (comma-sep)" class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs font-mono" />
         </div>
-        <button type="button" onclick="saveStudentAccess()" class="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 text-xs font-bold">Save Student Access</button>
+        <button type="button" onclick="saveStudentAccess()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">Save Student Access</button>
         <div id="students-list" class="space-y-2 text-xs font-mono"></div>
       </div>
 
-      <!-- 4. NOTICES & UPDATES -->
-      <div id="pane-notices" class="grid lg:grid-cols-2 gap-6">
-        <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-3">
-          <h2 class="font-bold text-white">Publish / Edit Notice</h2>
-          <div class="grid sm:grid-cols-2 gap-2">
-            <select id="ntc-class" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs"></select>
-            <input id="ntc-batch" placeholder="course/batch_id (optional)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono" />
-          </div>
-          <input id="ntc-title" placeholder="Notice Title" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs" />
-          <textarea id="ntc-msg" rows="3" placeholder="Message..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs"></textarea>
+      <!-- 4. NOTICES -->
+      <div id="pane-notices" class="hidden grid lg:grid-cols-2 gap-6">
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
+          <h2 class="font-bold text-slate-950">Publish Notice</h2>
+          <input id="ntc-title" placeholder="Notice Title" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs" />
+          <textarea id="ntc-msg" rows="3" placeholder="Message..." class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-300 text-xs"></textarea>
           <button type="button" onclick="saveNotice()" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">Publish Notice</button>
         </div>
-        <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-3">
-          <h2 class="font-bold text-white">Recent Notices</h2>
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
+          <h2 class="font-bold text-slate-950">Recent Notices</h2>
           <div id="notices-list" class="space-y-2 text-xs"></div>
         </div>
       </div>
 
-      <!-- 5. TESTS & GRADING -->
-      <div id="pane-tests" class="grid lg:grid-cols-2 gap-6">
-        <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-3">
-          <h2 class="font-bold text-white">Create Test / DPP</h2>
-          <div class="grid sm:grid-cols-2 gap-2">
-            <input id="tst-id" placeholder="test_id (TST_C9_01)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono" />
-            <input id="tst-title" placeholder="Test Title" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs" />
-            <select id="tst-class" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs"></select>
-            <input id="tst-dur" type="number" value="30" placeholder="Duration (min)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono" />
-          </div>
-          <button type="button" onclick="saveTest()" class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold">Save Test</button>
-        </div>
-        <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-3">
-          <h2 class="font-bold text-white">Submissions &amp; Result Release</h2>
-          <div id="subs-list" class="space-y-2 text-xs"></div>
-        </div>
-      </div>
-
-      <!-- 6. TESTIMONIALS & LEADS (OWNER ONLY) -->
-      <div id="pane-community" data-owner-only class="hidden grid lg:grid-cols-2 gap-6">
-        <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-3">
-          <h2 class="font-bold text-white">Testimonial Verification Queue</h2>
-          <div id="testimonials-queue" class="space-y-2 text-xs"></div>
-        </div>
-        <div class="rounded-2xl bg-[#0F1420] border border-slate-800 p-5 space-y-3">
-          <h2 class="font-bold text-white">Registrations, Demos &amp; Faculty Apps</h2>
-          <div id="leads-queue" class="space-y-2 text-xs font-mono"></div>
-        </div>
+      <!-- 5. TESTIMONIALS (OWNER ONLY) -->
+      <div id="pane-community" data-owner-only class="hidden rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
+        <h2 class="font-bold text-slate-950">Testimonial Verification Queue</h2>
+        <div id="testimonials-queue" class="grid md:grid-cols-2 gap-3 text-xs"></div>
       </div>
     </section>
   </main>
@@ -200,13 +163,6 @@
     document.getElementById("nav").innerHTML = SS_UI.nav("admin.html", { adminOnly: true });
     document.getElementById("footer").innerHTML = SS_UI.footer();
 
-    const classList = (seed.classesActive || []).concat(seed.classesFuture || []);
-    const classHtml = classList.map(c => `<option value="${SS_UI.esc(c)}">${SS_UI.classLabel(c)}</option>`).join("");
-    ["crs-class", "lec-class", "st-class", "tst-class"].forEach(id => {
-      document.getElementById(id).innerHTML = classHtml;
-    });
-    document.getElementById("ntc-class").innerHTML = `<option value="ALL">All Classes</option>` + classHtml;
-
     let passcode = "";
     let role = "OWNER";
     let state = {
@@ -215,13 +171,10 @@
       lectures: [],
       students: [],
       notices: (seed.notifications || []).slice(),
-      submissions: [],
-      testimonials: (seed.testimonials || []).slice(),
-      leads: []
+      testimonials: (seed.testimonials || []).slice()
     };
 
-    const TABS = ["courses", "teachers", "students", "notices", "tests", "community"];
-
+    const TABS = ["courses", "teachers", "students", "notices", "community"];
     function showTab(name) {
       if (role !== "OWNER" && (name === "students" || name === "community")) {
         setStatus("Owner passcode required for this tab.");
@@ -233,12 +186,11 @@
         const btn = document.getElementById("tab-" + t);
         if (btn) btn.className = t === name
           ? "px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950"
-          : "px-3.5 py-2 rounded-xl bg-slate-900 text-slate-300";
+          : "px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-700";
       });
     }
 
     function setStatus(msg) { document.getElementById("adm-status").textContent = msg; }
-
     function applyRoleUi() {
       document.getElementById("adm-role-badge").textContent = role;
       document.querySelectorAll("[data-owner-only]").forEach(el => {
@@ -253,17 +205,10 @@
       const err = document.getElementById("adm-err");
       err.textContent = "";
       if (!passcode) { err.textContent = "Enter passcode."; return; }
-
       try {
         const res = await SS_UI.api({ action: "adminAuth", passcode, requestedRole });
-        if (res && res.ok) {
-          role = (res.role || requestedRole || "MANAGER").toUpperCase();
-        } else {
-          // Fallback if backend uses legacy adminListBatches check
-          const chk = await SS_UI.api({ action: "adminListBatches", passcode });
-          if (!chk || !chk.ok) { err.textContent = (res && res.error) || "Unauthorized."; return; }
-          role = requestedRole;
-        }
+        if (!res || !res.ok) { err.textContent = (res && res.error) || "Unauthorized."; return; }
+        role = (res.role || requestedRole || "MANAGER").toUpperCase();
         document.getElementById("adm-gate").classList.add("hidden");
         document.getElementById("adm-panel").classList.remove("hidden");
         applyRoleUi();
@@ -276,112 +221,76 @@
 
     function lockAdmin() { passcode = ""; location.reload(); }
 
-    function rebuildDropdowns() {
-      const crsOpts = `<option value="">-- Select Course --</option>` + state.courses.map(c =>
-        `<option value="${SS_UI.esc(c.id || c.batch_id)}">${SS_UI.esc(c.title || c.batch_name || c.id)}</option>`
-      ).join("");
-      document.getElementById("lec-course").innerHTML = crsOpts;
-
-      const tchOpts = `<option value="">-- Select Teacher --</option>` + state.teachers.map(t =>
-        `<option value="${SS_UI.esc(t.id || t.teacher_id)}">${SS_UI.esc(t.name)}</option>`
-      ).join("");
-      document.getElementById("lec-teacher").innerHTML = tchOpts;
-    }
-
     function renderAll() {
-      rebuildDropdowns();
-
       document.getElementById("courses-list").innerHTML = state.courses.map(c => {
         const id = c.id || c.batch_id || "";
-        const st = c.status || (c.active === "FALSE" ? "ARCHIVED" : "ACTIVE");
-        return `<div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
-          <div><span class="font-mono text-amber-300">${SS_UI.esc(id)}</span> &middot; ${SS_UI.esc(c.title || c.batch_name)} <span class="text-[10px] text-slate-400">[${SS_UI.esc(st)}]</span></div>
-          <button type="button" onclick='loadCourse(${JSON.stringify(c)})' class="px-2.5 py-1 rounded bg-slate-800 text-white">Edit</button>
+        return `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div><span class="font-mono font-bold text-amber-700">${SS_UI.esc(id)}</span> &middot; ${SS_UI.esc(c.title || c.batch_name)}</div>
+          <button type="button" onclick='loadCourse(${JSON.stringify(c)})' class="px-2.5 py-1 rounded bg-white border border-slate-300 text-slate-800">Edit</button>
         </div>`;
       }).join("");
 
       document.getElementById("lectures-list").innerHTML = state.lectures.map(l => {
         const id = l.id || l.lecture_id || "";
-        return `<div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
-          <div><span class="font-mono text-cyan-300">${SS_UI.esc(id)}</span> &middot; ${SS_UI.esc(l.title)} <span class="text-[10px] text-amber-300">[${SS_UI.esc(l.mode || "FREE_PUBLIC")}]</span></div>
-          <button type="button" onclick='loadLecture(${JSON.stringify(l)})' class="px-2.5 py-1 rounded bg-slate-800 text-white">Edit</button>
+        return `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div><span class="font-mono font-bold text-indigo-700">${SS_UI.esc(id)}</span> &middot; ${SS_UI.esc(l.title)} [${SS_UI.esc(l.mode || "FREE_PUBLIC")}]</div>
+          <button type="button" onclick='loadLecture(${JSON.stringify(l)})' class="px-2.5 py-1 rounded bg-white border border-slate-300 text-slate-800">Edit</button>
         </div>`;
       }).join("");
 
       document.getElementById("teachers-list").innerHTML = state.teachers.map(t => {
         const id = t.id || t.teacher_id || "";
-        return `<div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
-          <div><span class="font-mono text-amber-300">${SS_UI.esc(id)}</span> &middot; ${SS_UI.esc(t.name)} (${SS_UI.esc(t.role || "Faculty")})</div>
-          <button type="button" onclick='loadTeacher(${JSON.stringify(t)})' class="px-2.5 py-1 rounded bg-slate-800 text-white">Edit</button>
+        return `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <div><span class="font-mono font-bold text-amber-700">${SS_UI.esc(id)}</span> &middot; ${SS_UI.esc(t.name)}</div>
+          <button type="button" onclick='loadTeacher(${JSON.stringify(t)})' class="px-2.5 py-1 rounded bg-white border border-slate-300 text-slate-800">Edit</button>
         </div>`;
       }).join("");
 
       document.getElementById("students-list").innerHTML = state.students.map(s =>
-        `<div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
-          <div>${SS_UI.esc(s.student_id)} &middot; ${SS_UI.esc(s.name)} &middot; ${SS_UI.esc(s.class || s.primary_class)} &middot; Entitled: ${SS_UI.esc(s.entitled_batches)}</div>
-          <button type="button" onclick='loadStudent(${JSON.stringify(s)})' class="px-2.5 py-1 rounded bg-slate-800 text-white font-sans">Edit</button>
+        `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>${SS_UI.esc(s.student_id)} &middot; ${SS_UI.esc(s.name)} &middot; ${SS_UI.esc(s.class || s.primary_class)} &middot; ${SS_UI.esc(s.entitled_batches)}</div>
+          <button type="button" onclick='loadStudent(${JSON.stringify(s)})' class="px-2.5 py-1 rounded bg-white border border-slate-300 text-slate-800 font-sans">Edit</button>
         </div>`
       ).join("");
 
       document.getElementById("notices-list").innerHTML = state.notices.map(n =>
-        `<div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
-          <div class="font-semibold text-white">${SS_UI.esc(n.title)}</div>
-          <div class="text-slate-400 mt-0.5">${SS_UI.esc(n.message)}</div>
-        </div>`
-      ).join("");
-
-      document.getElementById("subs-list").innerHTML = state.submissions.map(r =>
-        `<div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
-          <div class="font-mono">${SS_UI.esc(r.sub_id)} &middot; ${SS_UI.esc(r.student_id)} &middot; Released: ${SS_UI.esc(r.released)}</div>
-          <button type="button" onclick="releaseResult('${SS_UI.esc(r.sub_id)}')" class="px-3 py-1 rounded bg-emerald-600 text-white font-bold">Release &amp; Email</button>
+        `<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-900">${SS_UI.esc(n.title)}</div>
+          <div class="text-slate-600 mt-0.5">${SS_UI.esc(n.message)}</div>
         </div>`
       ).join("");
 
       document.getElementById("testimonials-queue").innerHTML = state.testimonials.map((t, i) =>
-        `<div class="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-1.5">
+        `<div class="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-white">${SS_UI.esc(t.name)}</span>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-amber-300">${SS_UI.esc(t.status || "APPROVED")}</span>
+            <span class="font-bold text-slate-900">${SS_UI.esc(t.name)}</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-100 text-amber-800">${SS_UI.esc(t.status || "APPROVED")}</span>
           </div>
-          <p class="text-slate-300">"${SS_UI.esc(t.quote)}"</p>
+          <p class="text-slate-700">&ldquo;${SS_UI.esc(t.quote)}&rdquo;</p>
           <div class="flex gap-2 pt-1">
             <button type="button" onclick="moderateTestimonial('${SS_UI.esc(t.id || i)}', 'APPROVED')" class="px-2.5 py-1 rounded bg-emerald-600 text-white font-bold">Approve</button>
-            <button type="button" onclick="moderateTestimonial('${SS_UI.esc(t.id || i)}', 'ARCHIVED')" class="px-2.5 py-1 rounded bg-slate-800 text-slate-200">Archive</button>
+            <button type="button" onclick="moderateTestimonial('${SS_UI.esc(t.id || i)}', 'ARCHIVED')" class="px-2.5 py-1 rounded bg-white border border-slate-300 text-slate-800">Archive</button>
           </div>
         </div>`
       ).join("");
-
-      document.getElementById("leads-queue").innerHTML = state.leads.map(x =>
-        `<div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">${SS_UI.esc(JSON.stringify(x))}</div>`
-      ).join("");
     }
 
-    function clearCourseForm() {
-      ["crs-id", "crs-title", "crs-subject", "crs-duration", "crs-start", "crs-thumb", "crs-desc"].forEach(id => document.getElementById(id).value = "");
-    }
+    function clearCourseForm() { ["crs-id","crs-title","crs-subject","crs-duration","crs-desc"].forEach(id => document.getElementById(id).value = ""); }
     function loadCourse(c) {
       document.getElementById("crs-id").value = c.id || c.batch_id || "";
       document.getElementById("crs-title").value = c.title || c.batch_name || "";
-      document.getElementById("crs-class").value = c.classLevel || c.class || "CLASS_9";
       document.getElementById("crs-subject").value = c.subject || "";
-      document.getElementById("crs-duration").value = c.duration || c.schedule || "";
-      document.getElementById("crs-start").value = c.startDate || "";
-      document.getElementById("crs-thumb").value = c.thumbnail_url || "";
+      document.getElementById("crs-duration").value = c.duration || c.mode || "";
       document.getElementById("crs-desc").value = c.summary || c.description || "";
     }
-    function clearLectureForm() {
-      ["lec-id", "lec-duration", "lec-title", "lec-url", "lec-thumb", "lec-desc"].forEach(id => document.getElementById(id).value = "");
-    }
+    function clearLectureForm() { ["lec-id","lec-subject","lec-duration","lec-title","lec-url","lec-desc"].forEach(id => document.getElementById(id).value = ""); }
     function loadLecture(l) {
       document.getElementById("lec-id").value = l.id || l.lecture_id || "";
-      document.getElementById("lec-course").value = l.course_id || l.batch_id || "";
-      document.getElementById("lec-teacher").value = l.teacher_id || "";
-      document.getElementById("lec-class").value = l.target_class || "CLASS_9";
       document.getElementById("lec-mode").value = l.mode || "FREE_PUBLIC";
+      document.getElementById("lec-subject").value = l.subject || "";
       document.getElementById("lec-duration").value = l.duration || "";
       document.getElementById("lec-title").value = l.title || "";
       document.getElementById("lec-url").value = l.url || "";
-      document.getElementById("lec-thumb").value = l.thumbnail_url || "";
       document.getElementById("lec-desc").value = l.description || "";
     }
     function loadTeacher(t) {
@@ -389,14 +298,12 @@
       document.getElementById("tch-name").value = t.name || "";
       document.getElementById("tch-role").value = t.role || "";
       document.getElementById("tch-subjects").value = Array.isArray(t.subjects) ? t.subjects.join(", ") : (t.subjects || "");
-      document.getElementById("tch-classes").value = Array.isArray(t.classes) ? t.classes.join(",") : (t.classes || "");
-      document.getElementById("tch-photo").value = t.photo_url || "";
       document.getElementById("tch-bio").value = t.bio || "";
     }
     function loadStudent(s) {
       document.getElementById("st-id").value = s.student_id || "";
       document.getElementById("st-name").value = s.name || "";
-      document.getElementById("st-class").value = s.class || s.primary_class || "CLASS_9";
+      document.getElementById("st-class").value = s.class || s.primary_class || "";
       document.getElementById("st-batch").value = s.batch_id || "";
       document.getElementById("st-entitled").value = s.entitled_batches || "";
     }
@@ -411,11 +318,8 @@
       const course = {
         id: document.getElementById("crs-id").value.trim() || ("CRS_" + Date.now()),
         title: document.getElementById("crs-title").value.trim(),
-        classLevel: document.getElementById("crs-class").value,
         subject: document.getElementById("crs-subject").value.trim(),
         duration: document.getElementById("crs-duration").value.trim(),
-        startDate: document.getElementById("crs-start").value,
-        thumbnail_url: document.getElementById("crs-thumb").value.trim(),
         summary: document.getElementById("crs-desc").value.trim(),
         status: "ACTIVE"
       };
@@ -428,14 +332,11 @@
     async function saveLecture() {
       const lecture = {
         id: document.getElementById("lec-id").value.trim() || ("LEC_" + Date.now()),
-        course_id: document.getElementById("lec-course").value,
-        teacher_id: document.getElementById("lec-teacher").value,
-        target_class: document.getElementById("lec-class").value,
         mode: document.getElementById("lec-mode").value,
+        subject: document.getElementById("lec-subject").value.trim(),
         duration: document.getElementById("lec-duration").value.trim(),
         title: document.getElementById("lec-title").value.trim(),
         url: document.getElementById("lec-url").value.trim(),
-        thumbnail_url: document.getElementById("lec-thumb").value.trim(),
         description: document.getElementById("lec-desc").value.trim(),
         status: "ACTIVE"
       };
@@ -451,8 +352,6 @@
         name: document.getElementById("tch-name").value.trim(),
         role: document.getElementById("tch-role").value.trim(),
         subjects: document.getElementById("tch-subjects").value.split(",").map(s => s.trim()).filter(Boolean),
-        classes: document.getElementById("tch-classes").value.split(",").map(s => s.trim()).filter(Boolean),
-        photo_url: document.getElementById("tch-photo").value.trim(),
         bio: document.getElementById("tch-bio").value.trim(),
         status: "ACTIVE"
       };
@@ -466,7 +365,7 @@
       await callAdmin("adminUpdateStudentEntitlements", {
         student_id: document.getElementById("st-id").value.trim(),
         name: document.getElementById("st-name").value.trim(),
-        primary_class: document.getElementById("st-class").value,
+        primary_class: document.getElementById("st-class").value.trim(),
         batch_id: document.getElementById("st-batch").value.trim(),
         entitled_batches: document.getElementById("st-entitled").value.trim()
       });
@@ -475,8 +374,6 @@
 
     async function saveNotice() {
       const notice = {
-        target_class: document.getElementById("ntc-class").value,
-        batch_id: document.getElementById("ntc-batch").value.trim(),
         title: document.getElementById("ntc-title").value.trim(),
         message: document.getElementById("ntc-msg").value.trim(),
         posted_at: new Date().toISOString().slice(0, 10)
@@ -484,18 +381,6 @@
       await callAdmin("adminAddNotification", { notice });
       state.notices.unshift(notice);
       renderAll();
-    }
-
-    async function saveTest() {
-      await callAdmin("adminAddTest", {
-        test: {
-          test_id: document.getElementById("tst-id").value.trim(),
-          title: document.getElementById("tst-title").value.trim(),
-          target_class: document.getElementById("tst-class").value,
-          duration_min: Number(document.getElementById("tst-dur").value || 30),
-          active: "TRUE"
-        }
-      });
     }
 
     async function toggleArchive(entity, id) {
@@ -506,11 +391,6 @@
 
     async function moderateTestimonial(idOrIdx, status) {
       await callAdmin("adminModerateTestimonial", { id: idOrIdx, status });
-      await refreshAll();
-    }
-
-    async function releaseResult(sub_id) {
-      await callAdmin("adminGradeAndRelease", { sub_id, released: true });
       await refreshAll();
     }
 
@@ -528,9 +408,7 @@
           if (Array.isArray(res.lectures)) state.lectures = res.lectures;
           if (Array.isArray(res.students)) state.students = res.students;
           if (Array.isArray(res.notices) && res.notices.length) state.notices = res.notices;
-          if (Array.isArray(res.submissions)) state.submissions = res.submissions;
           if (Array.isArray(res.testimonials) && res.testimonials.length) state.testimonials = res.testimonials;
-          if (Array.isArray(res.leads)) state.leads = res.leads;
           renderAll();
         }
       } catch (_) {}

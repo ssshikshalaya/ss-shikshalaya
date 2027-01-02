@@ -1,0 +1,82 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Registration &amp; Support — S.S. Shikshalaya</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-slate-900 min-h-screen flex flex-col">
+  <div id="nav"></div>
+
+  <main class="max-w-6xl mx-auto px-4 py-10 flex-1 w-full space-y-8">
+    <section class="space-y-1.5">
+      <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Admissions &amp; Records</span>
+      <h1 class="text-3xl font-black text-slate-950">Registration, Guidance &amp; Monthly Fees</h1>
+      <p class="text-sm text-slate-600">Forms open directly in Google Forms so your records stay organized in Google Sheets. Students can enter any class during registration.</p>
+    </section>
+
+    <section class="grid md:grid-cols-3 gap-5">
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-6 flex flex-col justify-between gap-4">
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-amber-700 uppercase">Step 1 &middot; Onboarding</div>
+          <h2 class="text-lg font-bold text-slate-950">Student Registration Form</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">Register with your name, preferred class, contact details, and course selection.</p>
+        </div>
+        <a id="link-reg" href="#" target="_blank" rel="noopener" class="text-center px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400 transition">Open Registration Form</a>
+      </div>
+
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-6 flex flex-col justify-between gap-4">
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-indigo-700 uppercase">Helpdesk</div>
+          <h2 class="text-lg font-bold text-slate-950">Enquiry, Support &amp; Guidance</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">Ask questions about batches, schedules, study flow, or academic guidance.</p>
+        </div>
+        <a id="link-inq" href="#" target="_blank" rel="noopener" class="text-center px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">Open Enquiry Form</a>
+      </div>
+
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-6 flex flex-col justify-between gap-4">
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-emerald-700 uppercase">Monthly Renewal</div>
+          <h2 class="text-lg font-bold text-slate-950">Monthly Payment Confirmation</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">Submit your monthly fee confirmation and reference details after paying so access stays active.</p>
+        </div>
+        <a id="link-pay" href="#" target="_blank" rel="noopener" class="text-center px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500 transition">Open Payment Form</a>
+      </div>
+    </section>
+
+    <section class="rounded-2xl bg-white border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+      <div class="text-slate-600">
+        <strong class="text-slate-900">Already registered?</strong> Check your Student ID, active batches, and access status on your profile page.
+      </div>
+      <a href="profile.html" class="px-4 py-2 rounded-xl bg-slate-100 border border-slate-300 text-slate-900 font-bold hover:bg-slate-200 transition shrink-0">Go to Student Profile</a>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    const cfg = window.SS_CONFIG || {};
+    const forms = cfg.forms || {};
+    document.getElementById("nav").innerHTML = SS_UI.nav("register.html");
+    document.getElementById("footer").innerHTML = SS_UI.footer();
+
+    function bindFormLink(id, url, fallbackMsg) {
+      const el = document.getElementById(id);
+      if (SS_UI.isSafeExternalUrl(url)) {
+        el.href = url;
+      } else {
+        el.href = "#";
+        el.classList.add("opacity-60", "pointer-events-none");
+        el.textContent = fallbackMsg;
+      }
+    }
+
+    bindFormLink("link-reg", forms.registration, "Registration Form Link Pending");
+    bindFormLink("link-inq", forms.enquiry, "Enquiry Form Link Pending");
+    bindFormLink("link-pay", forms.monthlyPayment, "Monthly Payment Form Coming Soon");
+  </script>
+</body>
+</html>

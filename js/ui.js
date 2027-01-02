@@ -3,12 +3,16 @@
   const brand = cfg.brand || {};
   const routes = cfg.routes || {
     home: "index.html",
+    courses: "courses.html",
     teachers: "teachers.html",
+    lectures: "lectures.html",
+    notes: "notes.html",
+    tests: "tests.html",
+    profile: "profile.html",
+    register: "register.html",
+    legal: "legal.html",
     student: "student.html",
     parent: "parent.html",
-    tests: "tests.html",
-    notes: "notes.html",
-    lectures: "lectures.html",
     admin: "admin.html"
   };
 
@@ -19,22 +23,6 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
-  }
-
-  function classLabel(code) {
-    const map = {
-      CLASS_5: "Class 5",
-      CLASS_6: "Class 6",
-      CLASS_7: "Class 7",
-      CLASS_8: "Class 8",
-      CLASS_9: "Class 9",
-      CLASS_10: "Class 10",
-      CLASS_11: "Class 11",
-      CLASS_12: "Class 12",
-      COMPETITIVE: "Competitive",
-      ALL: "All Classes"
-    };
-    return map[String(code || "").toUpperCase()] || esc(code || "General");
   }
 
   function isSafeExternalUrl(url) {
@@ -50,28 +38,29 @@
 
   function safeDriveFileLink(url) {
     if (!isSafeExternalUrl(url)) return "";
-    // Block folder URLs so students cannot browse sibling files
     if (/\/folders\//i.test(url)) return "";
     return url;
   }
 
   function navLinks(opts) {
-    const adminOnly = Boolean(opts && opts.adminOnly);
-    if (adminOnly) {
+    if (opts && opts.adminOnly) {
       return [
         { label: "Home", href: routes.home },
+        { label: "Courses", href: routes.courses },
         { label: "Teachers", href: routes.teachers },
-        { label: "Student Portal", href: routes.student },
-        { label: "Parent Portal", href: routes.parent }
+        { label: "Profile", href: routes.profile },
+        { label: "Parent", href: routes.parent }
       ];
     }
     return [
       { label: "Home", href: routes.home },
+      { label: "Courses", href: routes.courses },
       { label: "Teachers", href: routes.teachers },
       { label: "Lectures", href: routes.lectures },
       { label: "Notes", href: routes.notes },
       { label: "Tests", href: routes.tests },
-      { label: "Student", href: routes.student },
+      { label: "Profile", href: routes.profile },
+      { label: "Register", href: routes.register },
       { label: "Parent", href: routes.parent }
     ];
   }
@@ -82,39 +71,39 @@
       const isActive = l.href === activePage;
       const cls = isActive
         ? "px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs"
-        : "px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs transition";
+        : "px-3 py-1.5 rounded-lg text-slate-700 hover:text-slate-950 hover:bg-slate-100 text-xs font-medium transition";
       return `<a href="${esc(l.href)}" class="${cls}">${esc(l.label)}</a>`;
     }).join("");
 
     const drawerItems = links.map(l =>
-      `<a href="${esc(l.href)}" class="block px-3 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-slate-800">${esc(l.label)}</a>`
+      `<a href="${esc(l.href)}" class="block px-3 py-2.5 rounded-xl text-sm text-slate-800 hover:bg-slate-100">${esc(l.label)}</a>`
     ).join("");
 
     return `
-      <header class="sticky top-0 z-40 bg-[#07090F]/90 backdrop-blur border-b border-slate-800/80">
+      <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
         <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-          <a href="${esc(routes.home)}" class="flex items-center gap-2.5">
-            <span class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-black flex items-center justify-center text-sm">SS</span>
-            <div>
-              <div class="text-sm font-bold text-white leading-tight">${esc(brand.name || "S.S. Shikshalaya")}</div>
-              <div class="text-[11px] text-slate-400 leading-tight">${esc(brand.tagline || "Multi-Teacher Learning Portal")}</div>
+          <a href="${esc(routes.home)}" class="flex items-center gap-2.5 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-black flex items-center justify-center text-sm shrink-0">SS</span>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-900 leading-tight truncate">${esc(brand.name || "S.S. Shikshalaya")}</div>
+              <div class="text-[11px] text-slate-500 leading-tight truncate">${esc(brand.tagline || "Strong basics today, confident results tomorrow")}</div>
             </div>
           </a>
-          <nav class="hidden md:flex items-center gap-1">${desktopItems}</nav>
-          <button type="button" aria-label="Open menu" onclick="SS_UI.toggleDrawer(true)" class="md:hidden px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">&#9776;</button>
+          <nav class="hidden lg:flex items-center gap-1">${desktopItems}</nav>
+          <button type="button" aria-label="Open menu" onclick="SS_UI.toggleDrawer(true)" class="lg:hidden px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-900 text-sm">&#9776;</button>
         </div>
       </header>
       <div id="ss-drawer" class="fixed inset-0 z-50 hidden">
-        <div class="fixed inset-0 bg-black/70" onclick="SS_UI.toggleDrawer(false)"></div>
-        <aside class="relative ml-auto w-72 max-w-[85vw] h-full bg-[#0F1420] border-l border-slate-800 p-4 flex flex-col justify-between">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-              <span class="font-bold text-white text-sm">${esc(brand.name || "S.S. Shikshalaya")}</span>
-              <button type="button" onclick="SS_UI.toggleDrawer(false)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs">Close</button>
+        <div class="fixed inset-0 bg-slate-900/40" onclick="SS_UI.toggleDrawer(false)"></div>
+        <aside class="relative ml-auto w-72 max-w-[85vw] h-full bg-white border-l border-slate-200 p-4 flex flex-col justify-between">
+          <div class="space-y-1 overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+              <span class="font-bold text-slate-900 text-sm">${esc(brand.name || "S.S. Shikshalaya")}</span>
+              <button type="button" onclick="SS_UI.toggleDrawer(false)" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs">Close</button>
             </div>
             ${drawerItems}
           </div>
-          <div class="text-[11px] text-slate-400 pt-3 border-t border-slate-800">
+          <div class="text-[11px] text-slate-500 pt-3 border-t border-slate-200">
             Contact: ${esc(brand.email || "s.s.shikshalaya@gmail.com")}
           </div>
         </aside>
@@ -132,18 +121,20 @@
     const wa = String(brand.whatsapp || "").replace(/\D/g, "");
     const waHref = wa ? `https://wa.me/${wa}` : "#";
     return `
-      <footer class="border-t border-slate-800/80 bg-[#07090F] mt-16">
-        <div class="max-w-7xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400">
+      <footer class="border-t border-slate-200 bg-slate-50 mt-16">
+        <div class="max-w-7xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600">
           <div>
-            <div class="font-semibold text-slate-200">${esc(brand.name || "S.S. Shikshalaya")}</div>
-            <div>${esc(brand.founder || "Saurav Jain")} (${esc(brand.founderRole || "Founder")}) &middot; Email: ${esc(brand.email || "s.s.shikshalaya@gmail.com")}</div>
+            <div class="font-bold text-slate-900">${esc(brand.name || "S.S. Shikshalaya")}</div>
+            <div>${esc(brand.founder || "Saurav Jain")} (${esc(brand.founderRole || "Founder")}) &middot; ${esc(brand.email || "s.s.shikshalaya@gmail.com")}</div>
           </div>
           <div class="flex flex-wrap items-center gap-4">
-            <a href="${esc(routes.teachers)}" class="hover:text-white">Teachers</a>
-            <a href="#inquiry-form" class="hover:text-white">Free Demo</a>
-            <a href="#register-form" class="hover:text-white">Register</a>
-            <a href="#teach-with-us" class="hover:text-white">Teach With Us</a>
-            <a href="${esc(waHref)}" target="_blank" rel="noopener" class="hover:text-white">WhatsApp</a>
+            <a href="${esc(routes.courses)}" class="hover:text-slate-950">Courses</a>
+            <a href="${esc(routes.register)}" class="hover:text-slate-950">Register</a>
+            <a href="${esc(routes.teachers)}" class="hover:text-slate-950">Teachers</a>
+            <a href="${esc(routes.legal)}#terms" class="hover:text-slate-950">Terms</a>
+            <a href="${esc(routes.legal)}#privacy" class="hover:text-slate-950">Privacy</a>
+            <a href="${esc(routes.legal)}#refund" class="hover:text-slate-950">Refund Policy</a>
+            <a href="${esc(waHref)}" target="_blank" rel="noopener" class="hover:text-slate-950">WhatsApp</a>
           </div>
         </div>
       </footer>
@@ -170,7 +161,6 @@
 
   window.SS_UI = {
     esc,
-    classLabel,
     isSafeExternalUrl,
     safeDriveFileLink,
     nav,
