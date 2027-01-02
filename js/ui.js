@@ -1,199 +1,181 @@
-﻿window.SS_UI = {
-  _deferredInstall: null,
+﻿(function () {
+  const cfg = window.SS_CONFIG || {};
+  const brand = cfg.brand || {};
+  const routes = cfg.routes || {
+    home: "index.html",
+    teachers: "teachers.html",
+    student: "student.html",
+    parent: "parent.html",
+    tests: "tests.html",
+    notes: "notes.html",
+    lectures: "lectures.html",
+    admin: "admin.html"
+  };
 
-  esc(v) {
-    return String(v ?? "").replace(/[&<>"']/g, (m) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[m]));
-  },
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
 
-  badge(access) {
-    const paid = String(access || "").toUpperCase() === "PAID";
-    return paid
-      ? '<span class="px-2 py-0.5 text-[11px] font-bold rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">PAID</span>'
-      : '<span class="px-2 py-0.5 text-[11px] font-bold rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">FREE</span>';
-  },
+  function classLabel(code) {
+    const map = {
+      CLASS_5: "Class 5",
+      CLASS_6: "Class 6",
+      CLASS_7: "Class 7",
+      CLASS_8: "Class 8",
+      CLASS_9: "Class 9",
+      CLASS_10: "Class 10",
+      CLASS_11: "Class 11",
+      CLASS_12: "Class 12",
+      COMPETITIVE: "Competitive",
+      ALL: "All Classes"
+    };
+    return map[String(code || "").toUpperCase()] || esc(code || "General");
+  }
 
-  classBadge(cls) {
-    const c = String(cls || "ALL").toUpperCase();
-    if (c === "CLASS_9") return '<span class="px-2 py-0.5 text-[11px] font-mono font-bold rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Class 9</span>';
-    if (c === "CLASS_10") return '<span class="px-2 py-0.5 text-[11px] font-mono font-bold rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Class 10</span>';
-    return '<span class="px-2 py-0.5 text-[11px] font-mono font-bold rounded bg-slate-800 text-slate-300 border border-slate-700">All</span>';
-  },
-
-  getStudentSession() {
-    const key = (window.SS_CONFIG && window.SS_CONFIG.sessionKeys && window.SS_CONFIG.sessionKeys.student) || "ss_student_session_v2";
+  function isSafeExternalUrl(url) {
+    const s = String(url || "").trim();
+    if (!s) return false;
     try {
-      return JSON.parse(localStorage.getItem(key) || "null");
-    } catch {
-      return null;
+      const u = new URL(s);
+      return u.protocol === "https:" || u.protocol === "http:";
+    } catch (_) {
+      return false;
     }
-  },
+  }
 
-  setStudentSession(session) {
-    const key = (window.SS_CONFIG && window.SS_CONFIG.sessionKeys && window.SS_CONFIG.sessionKeys.student) || "ss_student_session_v2";
-    localStorage.setItem(key, JSON.stringify(session));
-  },
+  function safeDriveFileLink(url) {
+    if (!isSafeExternalUrl(url)) return "";
+    // Block folder URLs so students cannot browse sibling files
+    if (/\/folders\//i.test(url)) return "";
+    return url;
+  }
 
-  clearStudentSession() {
-    const key = (window.SS_CONFIG && window.SS_CONFIG.sessionKeys && window.SS_CONFIG.sessionKeys.student) || "ss_student_session_v2";
-    localStorage.removeItem(key);
-  },
+  function navLinks(opts) {
+    const adminOnly = Boolean(opts && opts.adminOnly);
+    if (adminOnly) {
+      return [
+        { label: "Home", href: routes.home },
+        { label: "Teachers", href: routes.teachers },
+        { label: "Student Portal", href: routes.student },
+        { label: "Parent Portal", href: routes.parent }
+      ];
+    }
+    return [
+      { label: "Home", href: routes.home },
+      { label: "Teachers", href: routes.teachers },
+      { label: "Lectures", href: routes.lectures },
+      { label: "Notes", href: routes.notes },
+      { label: "Tests", href: routes.tests },
+      { label: "Student", href: routes.student },
+      { label: "Parent", href: routes.parent }
+    ];
+  }
 
-  nav(active, opts = {}) {
-    const isAdminPage = Boolean(opts.adminOnly);
-    const session = this.getStudentSession();
-    const items = isAdminPage
-      ? [
-          ["admin.html", "Admin Console"],
-          ["index.html", "Public Preview"]
-        ]
-      : [
-          ["index.html", "Home"],
-          ["courses.html", "Courses & Batches"],
-          ["lectures.html", "Lectures"],
-          ["notes.html", "Notes"],
-          ["tests.html", "Tests & DPP"],
-          ["updates.html", "Posts & Reels"],
-          ["notifications.html", "Notices"],
-          ["student.html", session ? "Batch Hub" : "Student Login"],
-          ["parent.html", "Parent Portal"]
-        ];
+  function nav(activePage, opts) {
+    const links = navLinks(opts);
+    const desktopItems = links.map(l => {
+      const isActive = l.href === activePage;
+      const cls = isActive
+        ? "px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs"
+        : "px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs transition";
+      return `<a href="${esc(l.href)}" class="${cls}">${esc(l.label)}</a>`;
+    }).join("");
 
-    const cfg = window.SS_CONFIG || {};
+    const drawerItems = links.map(l =>
+      `<a href="${esc(l.href)}" class="block px-3 py-2.5 rounded-xl text-sm text-slate-200 hover:bg-slate-800">${esc(l.label)}</a>`
+    ).join("");
+
     return `
-      <header class="sticky top-0 z-50 bg-[#07090F]/95 backdrop-blur border-b border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <button type="button" onclick="SS_UI.toggleDrawer(true)" aria-label="Open menu"
-              class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center text-white text-lg font-bold hover:border-amber-500/60">
-              ☰
-            </button>
-            <a href="${isAdminPage ? "admin.html" : "index.html"}" class="flex items-center gap-2.5 shrink-0">
-              <span class="w-9 h-9 rounded-lg bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center">SS</span>
-              <span class="font-bold text-white">${this.esc(cfg.brand || "S.S. Shikshalaya")}</span>
-            </a>
-          </div>
-          <nav class="hidden xl:flex items-center gap-4 text-xs font-medium text-slate-300">
-            ${items.map(([href, label]) =>
-              `<a href="${href}" class="${active === href ? "text-amber-400 font-bold" : "hover:text-white"}">${label}</a>`
-            ).join("")}
-          </nav>
-          <div class="flex items-center gap-2 shrink-0">
-            <button type="button" id="ss-install-btn" onclick="SS_UI.installApp()"
-              class="hidden px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
-              Install App
-            </button>
-            <a href="mailto:${this.esc(cfg.recommendedEmail || "s.s.shikshalaya@gmail.com")}"
-              class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold">
-              Email (Recommended)
-            </a>
-          </div>
+      <header class="sticky top-0 z-40 bg-[#07090F]/90 backdrop-blur border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+          <a href="${esc(routes.home)}" class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-black flex items-center justify-center text-sm">SS</span>
+            <div>
+              <div class="text-sm font-bold text-white leading-tight">${esc(brand.name || "S.S. Shikshalaya")}</div>
+              <div class="text-[11px] text-slate-400 leading-tight">${esc(brand.tagline || "Multi-Teacher Learning Portal")}</div>
+            </div>
+          </a>
+          <nav class="hidden md:flex items-center gap-1">${desktopItems}</nav>
+          <button type="button" aria-label="Open menu" onclick="SS_UI.toggleDrawer(true)" class="md:hidden px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">&#9776;</button>
         </div>
       </header>
-
-      <div id="ss-drawer-backdrop" onclick="SS_UI.toggleDrawer(false)" class="fixed inset-0 z-50 bg-black/75 hidden"></div>
-      <aside id="ss-drawer" class="fixed top-0 left-0 bottom-0 z-50 w-80 max-w-[85vw] bg-[#0F1420] border-r border-slate-800 p-5 -translate-x-full transition-transform duration-200 flex flex-col justify-between overflow-y-auto">
-        <div>
-          <div class="flex items-center justify-between pb-4 border-b border-slate-800">
-            <div>
-              <div class="font-bold text-white">${this.esc(cfg.brand || "S.S. Shikshalaya")}</div>
-              <div class="text-[11px] text-slate-400">${isAdminPage ? "Private Admin Drawer" : (session ? `${this.esc(session.name || session.student_id)} • ${this.esc(session.batch_id || session.primary_class || "")}` : "Student & Parent Menu")}</div>
+      <div id="ss-drawer" class="fixed inset-0 z-50 hidden">
+        <div class="fixed inset-0 bg-black/70" onclick="SS_UI.toggleDrawer(false)"></div>
+        <aside class="relative ml-auto w-72 max-w-[85vw] h-full bg-[#0F1420] border-l border-slate-800 p-4 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+              <span class="font-bold text-white text-sm">${esc(brand.name || "S.S. Shikshalaya")}</span>
+              <button type="button" onclick="SS_UI.toggleDrawer(false)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs">Close</button>
             </div>
-            <button type="button" onclick="SS_UI.toggleDrawer(false)" aria-label="Close menu" class="w-8 h-8 rounded-lg bg-slate-900 text-slate-300 hover:text-white">✕</button>
+            ${drawerItems}
           </div>
-          <div class="mt-4 space-y-1.5">
-            ${items.map(([href, label]) =>
-              `<a href="${href}" class="block px-3.5 py-2.5 rounded-xl text-sm font-medium ${active === href ? "bg-amber-500/15 text-amber-300 border border-amber-500/30" : "text-slate-200 hover:bg-slate-900"}">${label}</a>`
-            ).join("")}
+          <div class="text-[11px] text-slate-400 pt-3 border-t border-slate-800">
+            Contact: ${esc(brand.email || "s.s.shikshalaya@gmail.com")}
           </div>
-        </div>
-        <div class="pt-4 mt-6 border-t border-slate-800 text-xs text-slate-400 space-y-2.5">
-          <button type="button" onclick="SS_UI.installApp()" class="w-full py-2.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 font-bold">
-            Download / Install App
-          </button>
-          <a href="mailto:${this.esc(cfg.recommendedEmail || "")}" class="block text-amber-400 font-semibold">Email (Recommended): ${this.esc(cfg.recommendedEmail || "")}</a>
-          <a href="https://wa.me/${this.esc(cfg.whatsapp || "")}" target="_blank" class="block hover:text-white">WhatsApp Help</a>
-        </div>
-      </aside>`;
-  },
+        </aside>
+      </div>
+    `;
+  }
 
-  toggleDrawer(open) {
-    const d = document.getElementById("ss-drawer");
-    const b = document.getElementById("ss-drawer-backdrop");
-    if (!d || !b) return;
-    if (open) {
-      b.classList.remove("hidden");
-      requestAnimationFrame(() => d.classList.remove("-translate-x-full"));
-    } else {
-      d.classList.add("-translate-x-full");
-      setTimeout(() => b.classList.add("hidden"), 180);
-    }
-  },
+  function toggleDrawer(open) {
+    const el = document.getElementById("ss-drawer");
+    if (!el) return;
+    el.classList.toggle("hidden", !open);
+  }
 
-  footer(opts = {}) {
-    const cfg = window.SS_CONFIG || {};
-    const s = cfg.socials || {};
-    const fb = s.facebook === "COMING_SOON"
-      ? '<span class="text-slate-600">Facebook (Coming Soon)</span>'
-      : `<a href="${this.esc(s.facebook)}" target="_blank" class="hover:text-white">Facebook</a>`;
-    const tg = s.telegram === "COMING_SOON"
-      ? '<span class="text-slate-600">Telegram (Coming Soon)</span>'
-      : `<a href="${this.esc(s.telegram)}" target="_blank" class="hover:text-white">Telegram</a>`;
+  function footer() {
+    const wa = String(brand.whatsapp || "").replace(/\D/g, "");
+    const waHref = wa ? `https://wa.me/${wa}` : "#";
     return `
-      <footer class="border-t border-slate-800 bg-[#07090F] mt-16 py-8 text-xs text-slate-400">
-        <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-4">
+      <footer class="border-t border-slate-800/80 bg-[#07090F] mt-16">
+        <div class="max-w-7xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400">
           <div>
-            <div class="text-white font-semibold">${this.esc(cfg.brand || "S.S. Shikshalaya")}</div>
-            <div>${this.esc(cfg.founder || "")}</div>
-            <div class="text-[11px] text-slate-500 mt-0.5">${this.esc(cfg.offlineHub || "")}</div>
+            <div class="font-semibold text-slate-200">${esc(brand.name || "S.S. Shikshalaya")}</div>
+            <div>${esc(brand.founder || "Saurav Jain")} (${esc(brand.founderRole || "Founder")}) &middot; Email: ${esc(brand.email || "s.s.shikshalaya@gmail.com")}</div>
           </div>
           <div class="flex flex-wrap items-center gap-4">
-            <a href="mailto:${this.esc(cfg.recommendedEmail || "")}" class="text-amber-400 font-semibold">Mail (Recommended)</a>
-            <a href="https://wa.me/${this.esc(cfg.whatsapp || "")}" target="_blank" class="hover:text-white">WhatsApp</a>
-            <a href="${this.esc(s.instagram || "#")}" target="_blank" class="hover:text-white">Instagram</a>
-            <a href="${this.esc(s.youtube || "#")}" target="_blank" class="hover:text-white">YouTube</a>
-            ${fb}
-            ${tg}
-            ${opts.showAdminLink ? '<a href="admin.html" class="text-slate-500 hover:text-slate-300">Admin</a>' : ""}
+            <a href="${esc(routes.teachers)}" class="hover:text-white">Teachers</a>
+            <a href="#inquiry-form" class="hover:text-white">Free Demo</a>
+            <a href="#register-form" class="hover:text-white">Register</a>
+            <a href="#teach-with-us" class="hover:text-white">Teach With Us</a>
+            <a href="${esc(waHref)}" target="_blank" rel="noopener" class="hover:text-white">WhatsApp</a>
           </div>
         </div>
-      </footer>`;
-  },
+      </footer>
+    `;
+  }
 
-  async installApp() {
-    if (this._deferredInstall) {
-      this._deferredInstall.prompt();
-      await this._deferredInstall.userChoice.catch(() => {});
-      this._deferredInstall = null;
-      return;
+  async function api(payload) {
+    const url = cfg.apiUrl;
+    if (!url || url.indexOf("REPLACE_WITH_YOUR_DEPLOYMENT_ID") !== -1) {
+      throw new Error("Configure a valid Apps Script /exec URL in js/config.js.");
     }
-    alert("To install: open this site in Chrome/Edge and choose 'Install app' or 'Add to Home screen' from the browser menu.");
-  },
-
-  async api(payload) {
-    const url = (window.SS_CONFIG && window.SS_CONFIG.apiUrl) || "";
-    if (!url) throw new Error("API URL not configured.");
-    const res = await fetch(url, {
+    const resp = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload || {})
     });
-    return res.json();
+    const text = await resp.text();
+    try {
+      return JSON.parse(text);
+    } catch (_) {
+      return { ok: false, error: "Invalid response from API." };
+    }
   }
-};
 
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  window.SS_UI._deferredInstall = e;
-  const btn = document.getElementById("ss-install-btn");
-  if (btn) btn.classList.remove("hidden");
-});
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
-}
+  window.SS_UI = {
+    esc,
+    classLabel,
+    isSafeExternalUrl,
+    safeDriveFileLink,
+    nav,
+    toggleDrawer,
+    footer,
+    api
+  };
+})();

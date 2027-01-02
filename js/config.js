@@ -1,91 +1,97 @@
 ﻿window.SS_CONFIG = {
-  brand: "S.S. Shikshalaya",
-  tagline: "Mathematics Institute • Class 9 & 10",
-  founder: "Saurav Jain (M.Sc. Mathematics, NIT Kurukshetra)",
-  offlineHub: "Bhagyashree Complex, Bhakatpara Road, Nalbari",
-  recommendedEmail: "s.s.shikshalaya@gmail.com",
-  whatsapp: "916003774875",
-  phoneDisplay: "+91 60037 74875",
-  upiId: "jainsaurav65@oksbi",
-  upiQrFile: "assets/upi-qr.jpg",
-  igQrFile: "assets/ig-qr.png",
-  drive: {
-    rootFolder: "https://drive.google.com/drive/folders/169unQt_4zeYgI5QByiz7sl-eFFoOxSNc?usp=drive_link",
-    freeNotesFolderId: "1hHT2tIjxyE8I-FgWx03_3EsDXSBWOFun",
-    paidNotesFolderId: "1wNBloymNgOhEAd1aE2F1u9nkltmggfm4",
-    theoryUploadsFolderId: "12HPGcf77XAAPORPGuntBkgdGRZ_5oJ-7",
-    answerKeysFolderId: "1qrvmFdXPTKtUpKeXboSTNIzxKo4eSN3F"
+  brand: {
+    name: "S.S. Shikshalaya",
+    tagline: "Multi-Teacher Learning Portal",
+    founder: "Saurav Jain",
+    founderRole: "Founder",
+    email: "s.s.shikshalaya@gmail.com",
+    whatsapp: "916003774875",
+    instagramHandle: "@s.s.shikshalaya",
+    youtubeHandle: "@s.s.shikshalaya",
+    hideOfflineAddress: true,
+    showEmailRecommendations: false
   },
-  socials: {
-    youtube: "https://youtube.com/@s.s.shikshalaya?si=QiX10Cg3ymAF0xOL",
-    youtubePlaylist: "https://youtube.com/playlist?list=PL6CrfQt0F7h6PcBkSoOfnVqDyz1jDyeob&si=OAiYDFnHIn9hojz_",
-    instagram: "https://www.instagram.com/s.s.shikshalaya?utm_source=ig_web_button_share_sheet&lqvp=ZDNlZDc0MzIxNw==",
-    facebook: "COMING_SOON",
-    telegram: "COMING_SOON"
-  },
+
+  // Keep your deployed Google Apps Script Web App URL here
   apiUrl: "https://script.google.com/macros/s/AKfycbxac8f9w_UgF7EQfm2D_QCZ6iaYKBfahyq180wG0Eodc8B46djB7Zg0o5t9lWzrWyku3w/exec",
-  sessionKeys: {
-    student: "ss_student_session_v2",
-    draftPrefix: "ss_draft_v2_"
+
+  // Seeded starter data (editable / replaceable from Sheet & Admin Portal)
+  seed: {
+    classesActive: ["CLASS_5", "CLASS_6", "CLASS_7", "CLASS_8", "CLASS_9", "CLASS_10"],
+    classesFuture: ["CLASS_11", "CLASS_12", "COMPETITIVE"],
+    videoModes: ["FREE_PUBLIC", "UNLISTED", "LIVE"],
+    noteAccessPolicy: "PER_FILE_NO_FOLDER_BROWSE",
+
+    teachers: [
+      {
+        id: "TCH_01",
+        name: "Saurav Jain",
+        role: "Founder & Faculty",
+        subjects: ["Foundations", "Problem Solving"],
+        classes: ["CLASS_8", "CLASS_9", "CLASS_10"],
+        bio: "Leads structured concept building, test design, and academic mentoring. Additional faculty profiles can be added anytime."
+      }
+    ],
+
+    courses: [
+      {
+        id: "CRS_FOUND_CORE",
+        title: "Foundation & Board Readiness Track",
+        classLevel: "CLASS_9",
+        subject: "General Academics",
+        mode: "Hybrid (Free Preview + Unlisted + Live)",
+        duration: "Ongoing",
+        startDate: "2027-01-10",
+        summary: "Structured concept videos, practice sheets, and moderated tests without locking the portal to a single textbook."
+      }
+    ],
+
+    notifications: [
+      {
+        id: "NTC_01",
+        title: "Portal v2 Rollout",
+        message: "Classes 5–10 hub, moderated feedback, and registration requests are now live.",
+        audience: "ALL"
+      },
+      {
+        id: "NTC_02",
+        title: "Free Demo Slots Open",
+        message: "Book a demo session to preview teaching style before enrolling in any batch.",
+        audience: "PARENTS_STUDENTS"
+      }
+    ],
+
+    sampleTest: {
+      id: "TST_SAMPLE_01",
+      title: "Diagnostic Concept Check (Sample)",
+      classLevel: "CLASS_9",
+      durationMin: 20,
+      status: "DRAFT_SAMPLE"
+    },
+
+    testimonials: [
+      { name: "Manav Jalan", status: "APPROVED", quote: "Clear explanations and organized practice flow." },
+      { name: "Aashika Jain", status: "APPROVED", quote: "Easy to revise topics before school tests." },
+      { name: "Priyal Jain", status: "APPROVED", quote: "Consistent guidance and helpful doubt support." },
+      { name: "Tvarika Jalan", status: "APPROVED", quote: "Structured sessions that keep preparation on track." },
+      { name: "Veer Jain", status: "APPROVED", quote: "Step-by-step clarity from basics to exam questions." },
+      { name: "Pari Jain", status: "APPROVED", quote: "Simple access to notes and regular check-ins." }
+    ]
   },
-  courses: [
-    {
-      id: "cls9-ganita",
-      batchId: "B9_GANITA_A",
-      targetClass: "CLASS_9",
-      tag: "Class 9",
-      access: "PAID",
-      title: "Ganita Manjari Complete Batch",
-      feeLabel: "Fee Details Coming Soon",
-      highlights: [
-        "New NCERT 2026–27 Syllabus",
-        "Live + Recorded Classes",
-        "LaTeX Notes & Theorem Decks",
-        "CBT + Theory Test Series & DPPs"
-      ]
-    },
-    {
-      id: "cls10-cbse",
-      batchId: "B10_CBSE_A",
-      targetClass: "CLASS_10",
-      access: "PAID",
-      tag: "Class 10",
-      title: "CBSE Board Mastery Batch",
-      feeLabel: "Fee Details Coming Soon",
-      highlights: [
-        "Full Syllabus + PYQs",
-        "Conceptual Blueprints",
-        "LaTeX Booklets",
-        "Mock Tests, DPPs & Theory Uploads"
-      ]
-    },
-    {
-      id: "free-foundation",
-      batchId: "FREE_HUB",
-      targetClass: "ALL",
-      tag: "Open Access",
-      access: "FREE",
-      title: "Free Concept Shorts & Sample Sheets",
-      feeLabel: "Free",
-      highlights: [
-        "YouTube Shorts & Proofs",
-        "Daily Concept Posts",
-        "Selected Free PDFs",
-        "Sample Practice Sets"
-      ]
-    }
-  ],
-  videos: [
-    { id: "7h1FLjUsgAI", title: "Class 10 Circles — Inradius Proof", category: "Geometry Short", targetClass: "CLASS_10", access: "FREE" },
-    { id: "UYBpMD7Cu58", title: "Featured Mathematics Lecture — Part 1", category: "Recorded Lecture", targetClass: "ALL", access: "FREE" },
-    { id: "kMDsf7qWjvU", title: "Featured Mathematics Lecture — Part 2", category: "Recorded Lecture", targetClass: "CLASS_10", access: "PAID" }
-  ],
-  reels: [
-    { title: "Circles Inradius Proof (Reel/Short)", platform: "YouTube Shorts & Instagram", url: "https://youtube.com/shorts/7h1FLjUsgAI" }
-  ],
-  notes: [
-    { id: "n-circles", title: "Class 10 — Circles Theorem Sheet", chapter: "Circles", targetClass: "CLASS_10", access: "FREE", url: "https://drive.google.com/drive/folders/169unQt_4zeYgI5QByiz7sl-eFFoOxSNc?usp=drive_link", previewUrl: "" },
-    { id: "n-pyq", title: "Class 10 — Area Related to Circles PYQs", chapter: "Circles", targetClass: "CLASS_10", access: "PAID", url: "https://drive.google.com/drive/folders/169unQt_4zeYgI5QByiz7sl-eFFoOxSNc?usp=drive_link", previewUrl: "" }
-  ],
-  testimonials: []
+
+  roles: {
+    owner: "OWNER",
+    manager: "MANAGER"
+  },
+
+  routes: {
+    home: "index.html",
+    teachers: "teachers.html",
+    student: "student.html",
+    parent: "parent.html",
+    tests: "tests.html",
+    notes: "notes.html",
+    lectures: "lectures.html",
+    admin: "admin.html"
+  }
 };
